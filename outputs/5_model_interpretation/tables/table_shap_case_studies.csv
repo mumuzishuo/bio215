@@ -1,0 +1,5 @@
+case_role,test_row_idx,patient_id,cohort,er_status,er_ihc_clean,pam50_+_claudin-low_subtype,pr_status,her2_status,neoplasm_histologic_grade,prob_pos,pred_oof
+TP,237,5287,3,Positive,Positive,LumA,Positive,Negative,2,0.999643250577563,Positive
+TN,264,5529,3,Negative,Negative,Basal,Negative,Negative,3,0.0138771805698299,Negative
+FP,154,4354,3,Negative,Positive,Her2,Negative,Negative,2,0.660374090658449,Positive
+FN,176,4694,3,Positive,Positive,Basal,Negative,Negative,3,0.00390595695461406,Negative

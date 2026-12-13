@@ -1,0 +1,19 @@
+Package,Version,Source,Role
+R (base runtime),4.3.3,aarch64-apple-darwin20,Core statistical computing environment
+data.table,1.17.8,CRAN binary,Fast CSV I/O
+dplyr,1.1.4,CRAN binary,Data manipulation
+tidyr,1.3.1,CRAN binary,Data reshaping
+tibble,3.3.0,CRAN binary,Tidy data frames
+ggplot2,3.5.2,CRAN binary,Publication graphics
+patchwork,1.3.1,CRAN binary,Multi-panel composition
+ggrepel,0.9.6,CRAN binary,Non-overlapping labels
+scales,1.4.0,CRAN binary,Axis formatting
+glmnet,4.1.9,CRAN binary,LASSO selection & Champion Elastic Net
+ranger,0.17.0,CRAN binary,Random Forest benchmark
+xgboost,1.7.11.1,CRAN binary,Gradient boosting & exact TreeSHAP
+e1071,1.7.16,CRAN binary,RBF SVM benchmark
+nnet,7.3.19,CRAN binary,MLP neural network benchmark
+Boruta,8.0.0,CRAN binary,All-relevant feature confirmation
+pROC,1.18.5,CRAN binary,"ROC curves, AUC & DeLong tests"
+precrec,0.14.4,CRAN binary,PRC curves & exact AUPRC
+shapviz,0.10.1,CRAN binary,"SHAP beeswarm, dependence & waterfall plots"

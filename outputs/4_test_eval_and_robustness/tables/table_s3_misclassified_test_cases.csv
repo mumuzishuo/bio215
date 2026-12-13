@@ -1,0 +1,13 @@
+patient_id,cohort,age_at_diagnosis,er_status,er_ihc_clean,pam50_+_claudin-low_subtype,pr_status,her2_status,neoplasm_histologic_grade,tumor_stage,hormone_therapy,prob_pos,pred_oof,pred_050,correct_oof,outcome_type
+7068,4,58.95,Positive,Positive,Her2,Negative,Positive,3,,1,0.500920398035074,Negative,Positive,FALSE,FN
+662,1,50.94,Positive,Positive,Normal,Positive,Positive,3,1,1,0.475334827482027,Negative,Negative,FALSE,FN
+108,1,43.15,Positive,Positive,claudin-low,Negative,Negative,3,1,1,0.454808033231803,Negative,Negative,FALSE,FN
+652,1,85.12,Positive,Positive,Her2,Positive,Positive,3,2,1,0.399159116478349,Negative,Negative,FALSE,FN
+7088,4,72.05,Positive,Positive,Her2,Negative,Positive,3,,1,0.31716748859739,Negative,Negative,FALSE,FN
+4712,3,46.59,Positive,Negative,Normal,Negative,Negative,3,2,0,0.260594678098134,Negative,Negative,FALSE,FN
+365,1,76.84,Positive,Positive,claudin-low,Negative,Positive,2,1,1,0.250781625221542,Negative,Negative,FALSE,FN
+5482,3,40.75,Positive,Negative,Basal,Negative,Negative,3,2,0,0.219128604876469,Negative,Negative,FALSE,FN
+5652,3,68.75,Positive,Negative,Normal,Negative,Negative,3,1,1,0.192272018002591,Negative,Negative,FALSE,FN
+4694,3,76.06,Positive,Positive,Basal,Negative,Negative,3,1,0,0.00390595695461406,Negative,Negative,FALSE,FN
+4354,3,55.01,Negative,Positive,Her2,Negative,Negative,2,,1,0.660374090658449,Positive,Positive,FALSE,FP
+5577,3,68.64,Negative,Positive,claudin-low,Negative,Negative,3,3,1,0.554027788564908,Positive,Positive,FALSE,FP

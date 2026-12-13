@@ -1,0 +1,34 @@
+column_name,block,data_type,n_missing_or_blank,pct_missing,role_in_modeling,rationale
+patient_id,Clinical,integer,0,0,Excluded: Identifier,Unique patient ID; deduplication check only
+age_at_diagnosis,Clinical,numeric,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+type_of_breast_surgery,Clinical,character,22,1.16,Excluded: Downstream treatment leakage,Post-diagnosis clinical treatment decisions
+cancer_type,Clinical,character,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+cancer_type_detailed,Clinical,character,15,0.79,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+cellularity,Clinical,character,54,2.84,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+chemotherapy,Clinical,integer,0,0,Excluded: Downstream treatment leakage,Post-diagnosis clinical treatment decisions
+pam50_+_claudin-low_subtype,Clinical,character,0,0,Excluded: Subtype proxy leakage,Molecular subtype definitions directly incorporate or reflect ER status
+cohort,Clinical,numeric,0,0,Excluded from X (internal cohort-held-out robustness only),Internal METABRIC cohort index (1-5); used in full-pipeline cohort-held-out robustness
+er_status_measured_by_ihc,Clinical,character,30,1.58,Excluded: Direct target leakage,Direct IHC assay of ER; post-hoc orthogonal concordance only
+er_status,Clinical,character,0,0,Target variable (Y),"Primary binary endpoint (Positive = 1,459; Negative = 445)"
+neoplasm_histologic_grade,Clinical,numeric,72,3.78,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+her2_status_measured_by_snp6,Clinical,character,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Parallel clinical receptor assay; excluded for pure transcriptomic panel
+her2_status,Clinical,character,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Parallel clinical receptor assay; excluded for pure transcriptomic panel
+tumor_other_histologic_subtype,Clinical,character,15,0.79,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+hormone_therapy,Clinical,integer,0,0,Excluded: Downstream treatment leakage,Endocrine therapy prescribed because of ER+ status (classic leakage)
+inferred_menopausal_state,Clinical,character,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+integrative_cluster,Clinical,character,0,0,Excluded: Subtype proxy leakage,Molecular subtype definitions directly incorporate or reflect ER status
+primary_tumor_laterality,Clinical,character,106,5.57,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+lymph_nodes_examined_positive,Clinical,numeric,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+mutation_count,Clinical,numeric,45,2.36,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+nottingham_prognostic_index,Clinical,numeric,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+oncotree_code,Clinical,character,15,0.79,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+overall_survival_months,Clinical,numeric,0,0,Excluded: Future survival outcome leakage,Post-diagnosis longitudinal survival endpoints
+overall_survival,Clinical,integer,0,0,Excluded: Future survival outcome leakage,Post-diagnosis longitudinal survival endpoints
+pr_status,Clinical,character,0,0,Excluded from X (Table 1 / post-hoc subgroup only),Parallel clinical receptor assay; excluded for pure transcriptomic panel
+radio_therapy,Clinical,integer,0,0,Excluded: Downstream treatment leakage,Post-diagnosis clinical treatment decisions
+3-gene_classifier_subtype,Clinical,character,204,10.71,Excluded: Subtype proxy leakage,Molecular subtype definitions directly incorporate or reflect ER status
+tumor_size,Clinical,numeric,20,1.05,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+tumor_stage,Clinical,numeric,501,26.31,Excluded from X (Table 1 / post-hoc subgroup only),Clinical pathology metadata; summarized in Table 1 and subgroup evaluation
+death_from_cancer,Clinical,character,1,0.05,Excluded: Future survival outcome leakage,Post-diagnosis longitudinal survival endpoints
+brca1 ... ugt2b7 (489 columns),mRNA z-scores (pre-standardized),numeric,0,0,Primary candidate feature pool (X),Upstream cohort-wide z-scores (SD = 1.0003; data limitation noted; esr1/foxa1/pgr absent). All supervised steps restricted to training split.
+pik3ca_mut ... siah1_mut (173 columns),Somatic mutations (*_mut),character (binarized 0/1),0,0,Exploratory multi-omics ablation only,Amino acid mutation strings binarized (wild-type '0' vs mutated '1')

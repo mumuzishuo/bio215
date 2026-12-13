@@ -1,0 +1,7 @@
+IHC,ER_status,Freq
+Missing,Negative,6
+Negative,Negative,375
+Positive,Negative,64
+Missing,Positive,24
+Negative,Positive,54
+Positive,Positive,1381
