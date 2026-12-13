@@ -26,9 +26,8 @@
 
 ---
 
-## 1. 5 阶段镜像目录结构与 20 脚本全景导航
+## 1. 5 阶段镜像目录结构与 20 脚本解析
 
-`scripts/` 与 `outputs/` 一一对应，便于直接上传 GitHub 并按阶段追溯每一张表与每一张图：
 
 | 阶段目录 | 脚本文件 | 产出 Tables (`outputs/<stage>/tables/`) | 产出 Figures (`outputs/<stage>/figures/`) | 本地中间缓存（gitignored） |
 | :--- | :--- | :--- | :--- | :--- |
@@ -55,11 +54,10 @@
 | **`5_model_interpretation/`** | `19_plot_fig5_shap_global.R` | — | `fig5_shap_global_and_concordance.{png,pdf}` | — |
 | **`5_model_interpretation/`** | `20_plot_fig6_shap_dependence_cases.R` | — | `fig6_shap_dependence_and_cases.{png,pdf}` | — |
 
-> **GitHub 仓库纯净策略**：`.gitignore` 自动忽略各阶段中间缓存 `outputs/*/rds/`，因此 `project/` 推送到 GitHub 时**仅包含建模脚本、`tables/`、`figures/`、根目录环境版本表 `table4_package_versions.csv` 与文档**。
 
 ---
 
-## 2. 一步一步构建详解
+## 2. 构建模型具体步骤（脚本以及结果）解析
 
 ### Stage 1：`1_data_process/` — 数据审计、基线特征、严格切分与流程图（脚本 `01`–`05`）
 
@@ -138,7 +136,7 @@
   * **DeLong 检验**：训练集 OOF（`n = 1,523`）上冠军显著优于单基因 `GATA3-only`（`z = 5.217, p = 1.82e-7`）；测试集上冠军与 RF（`0.9958`）、XGBoost（`0.9954`）、RBF SVM（`0.9951`）、MLP（`0.9938`）无统计差异（`p = 0.24–0.70`），严格不看测试集改模型。
 * `13` 绘制 **Figure 3**（`outputs/4_test_eval_and_robustness/figures/fig3_model_benchmark_evaluation.{png,pdf}`），包含 6 个子图：`(A)` 开发集 5×3 CV 箱线图 + 固定 Panel 嵌套 5 折 CV 红菱形均值、`(B)` 测试集 ROC 曲线、`(C)` 测试集 ER+ PRC 曲线、`(D)` 测试集 ER− 少数类 PRC 曲线、`(E)` 冠军混淆矩阵（`thr = 0.545`）、`(F)` 冠军概率校准曲线。
 
-#### `14_ablation_studies.R` — 探索性事后消融（含多重比较校正）
+#### `14_ablation_studies.R` 采取消融实验（含多重比较校正）
 以下 9 组对冠军的配对 DeLong 检验均为**测试集上的事后探索性对比**（不改变模型选择，写入 `outputs/4_test_eval_and_robustness/tables/table_ablation_study.csv`）：
 
 | 消融配置 | 特征数 | Test AUROC | Test Brier | 名义 DeLong `p_raw` | BH-FDR `p_bh` | Holm `p_holm` | 解读 |
@@ -193,5 +191,3 @@
 # 一键复现全部 5 阶段 20 个模块化脚本（输出自动归档到 project/outputs/，并在根目录写入 table4_package_versions.csv）
 Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
 ```
-
-*(注：按当前计划，路径暂保持为显式绝对路径，待全组合仓收尾时统一改为相对项目根路径。)*
