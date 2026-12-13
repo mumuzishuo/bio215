@@ -1,4 +1,4 @@
-# METABRIC 乳腺癌 ER 状态转录组预测模型：一步一步完整构建详解（5 阶段纯建模版）
+# METABRIC 乳腺癌 ER 状态转录组预测模型
 
 > **保存路径**：`/Users/xuran/XJTLU/BIO215/215_project/project/`（本目录按 5 大建模阶段镜像拆分 `scripts/` 与 `outputs/`，仅含纯建模代码、表格、图表与软件环境清单，适合直接上传 GitHub；未覆盖原 `pre/`、`scripts/` 与 `outputs/`）  
 > **数据集**：`METABRIC_RNA_Mutation.csv`（1,904 名乳腺癌患者 × 693 列；Pereira et al., *Nature Communications*, 2016；Curtis et al., *Nature*, 2012）  
