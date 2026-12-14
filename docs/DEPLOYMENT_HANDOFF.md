@@ -1,6 +1,6 @@
 # 从现有建模成果接续 Shiny 与 R 包
 
-模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包 0.1.0 的核心接口、文档、维护者元数据与示例已完成，本地安装和 R CMD check 已通过；Shiny 尚未实现。下文保留交接步骤供复现使用。
+模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包 0.1.0 的接口、文档、维护者资料与示例已完成，Linux 本地安装和 R CMD check 已通过，用户也已在 Windows R 4.6 安装并运行示例。Shiny 本地版已完成六个页面及浏览器验收，见 [网站验证记录](SHINY_LOCAL_VALIDATION_20261214.md)。线上部署尚未完成。下文保留交接步骤供复现使用。
 
 ## 1. 已找回的模型与数据
 
@@ -9,7 +9,7 @@
 | 文件 | 用途 | 当前 GitHub 状态 |
 | --- | --- | --- |
 | `outputs/4_test_eval_and_robustness/rds/12_final_models_eval.rds` | 冻结的模型、截距、22 个系数、15 基因顺序、FE 参数、训练集填补中位数、阈值和对照预测 | 已上传并验证 |
-| `METABRIC_RNA_Mutation.csv` | 网站浏览、图表与下载所需的整个原始数据集 | 已上传并验证 |
+| `data/METABRIC_RNA_Mutation.csv` | 网站浏览、图表与下载所需的整个原始数据集 | 已上传并验证 |
 | `scripts/0_utils/00_config_and_utils.R` | 原始 `apply_fe()` 定义 | 已有 |
 | Stage 4 的系数表和逐样本预测表 | 核对收到的模型是否对应当前已报告结果 | 已有 |
 
@@ -73,7 +73,7 @@ export_model_bundle(project_dir = ".", model_path = file.choose())
 
 ## 4. 两个软件模块的共享接口
 
-建议包名使用 `metabricER`，以实际可用名称为准；可放在仓库的 `metabricER/` 子目录中。此时安装指令为：
+包名为 `metabricER`，位于仓库的 `metabricER/` 子目录。开发分支安装指令为：
 
 ```r
 # 当前开发版位于此分支；私有仓库需要当前 R 会话具有访问权限。
@@ -83,7 +83,7 @@ remotes::install_github("mumuzishuo/bio215",
 
 R 包优先实现一个明确接口，Shiny 调用这个接口：
 
-| 接口约定 | 计划行为 |
+| 接口约定 | 已实现行为 |
 | --- | --- |
 | `predict_er(newdata)` | 接受 data.frame，默认返回 `Negative` / `Positive` 类别，满足课程明确要求 |
 | 概率输出 | 可以额外提供；不能替代默认类别输出 |
@@ -94,9 +94,9 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 | 新数据标准化 | 不能按每次上传的数据重新计算 z-score，否则单行与批量预测会改变含义 |
 | 模型版本 | 网站、包与报告共用同一个模型版本、阈值和预处理 |
 
-上述四个函数已在 `metabricER/R/predict_er.R` 中实现并通过核心测试。已由 Shengjie Sun 维护，本地安装和 `R CMD check --no-manual` 均通过（0 ERROR / WARNING / NOTE）；从用户会话直接 GitHub 安装及跨电脑验证待完成。
+上述四个函数已在 `metabricER/R/predict_er.R` 中实现并通过核心测试。已由 Shengjie Sun 维护，本地安装和 `R CMD check --no-manual` 均通过（0 ERROR / WARNING / NOTE）；Windows R 4.6 的本地源码安装及示例已由用户确认；从用户会话直接 GitHub 安装待完成。
 
-网站应包含 Home、Database、Visualisation、Prediction、Model Performance、Help。Database 提供完整原始 CSV 的浏览、筛选和下载；Prediction 同时提供 CSV 上传、手动输入、示例和结果下载。两个模块可分别展示探索所用字段和模型所需字段，原始数据中被排除的临床变量仍可用于数据库浏览。
+网站已在 `shiny/` 实现 Overview、Database、Visualise、Predict、Model、Guide。Database 提供完整 693 列的字段指南、筛选及全量/筛选 CSV 下载；Predict 同时提供 CSV 上传、手动输入、示例及结果下载。临床变量与其余源数据用于探索，预测统一调用 R 包。完整操作见 [Shiny README](../shiny/README.md)。
 
 ## 5. 接下来的验收顺序
 
@@ -107,4 +107,11 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 5. 部署至 shinyapps.io，检查上传、手填、筛选、下载及异常输入。
 6. 确认公开访问并完成截图，再撰写与实际界面一致的 Website Usage。
 
-本阶段模型交接及包的本地安装检查已完成。下一项是在用户的 RStudio 中安装开发分支并运行示例，随后接入 Shiny；不必重跑建模脚本。
+前四项已完成，网站与 R 包的 381 条预测类别和概率一致。本阶段下一项是在用户的 RStudio 运行本地网站并验收：
+
+1. 下载网站 ZIP 并解压，保留整个目录。
+2. 在 RStudio 运行 `source(file.choose())`，选择解压目录的 `setup.R`。
+3. Database 初始显示 1,904 人；下载 Predict 示例 CSV 后重新上传，应得到五个 Positive、五个 Negative。
+4. 本地验收后配置 shinyapps.io，验证 GitHub 包来源和公开访问，完成线上测试与报告截图。
+
+首次运行 `setup.R` 会安装缺少的依赖。Console 持续占用代表网站正在运行，点击 Stop 才会停止服务。无需重跑建模脚本。

@@ -1,6 +1,6 @@
 # METABRIC Breast Cancer ER Status Transcriptomic Classifier
 
-> **BIO215 Capstone Project — Role 1 (Machine Learning Modeling Pipeline)**  
+> **BIO215 Capstone Project — Machine Learning, Shiny and R Package**  
 > Reproducible 5-stage R modeling workflow predicting Estrogen Receptor (`er_status`: Positive vs. Negative) from a compact 15-gene mRNA expression panel in the METABRIC breast cancer cohort (`n = 1,904`).
 
 ---
@@ -23,16 +23,30 @@
 
 ## Repository Structure (5-Stage Mirrored Layout)
 
-This repository contains the original modeling assets and a shared prediction interface under development: the raw dataset (`data/`), 20 modular R scripts (`scripts/`), stage-organized result tables (`outputs/<stage>/tables/`), publication figures (`outputs/<stage>/figures/`), intermediate R objects (`outputs/<stage>/rds/`), environment package versions (`table4_package_versions.csv`), and documentation.
+This repository contains the original modeling assets and the shared prediction interface: the raw dataset (`data/`), 20 modular R scripts (`scripts/`), stage-organized result tables (`outputs/<stage>/tables/`), publication figures (`outputs/<stage>/figures/`), intermediate R objects (`outputs/<stage>/rds/`), environment package versions (`table4_package_versions.csv`), and documentation.
 
 The final-model RDS, source CSV and intermediate objects are now tracked. Their
 identity and prediction parity have been verified by running R; see the
 [2026-12-14 asset verification](docs/ASSET_VERIFICATION_20261214.md).
 The [`metabricER/` package](metabricER/README.md) shares the frozen model.
 Version 0.1.0 passes local installation, all reference/input tests and
-`R CMD check --no-manual` with 0 errors, warnings or notes. Shiny is not yet
-implemented; installation from GitHub must still be verified from a user session. See the [handoff guide](docs/DEPLOYMENT_HANDOFF.md) and
-[rubric checklist](docs/REVIEW_AND_RUBRIC.md) for the remaining steps.
+`R CMD check --no-manual` with 0 errors, warnings or notes. Windows R 4.6 source
+installation and the ten example predictions have also been confirmed by the user.
+
+The [`shiny/` local app](shiny/README.md) now provides the complete 1,904-patient,
+693-field database, filtering and CSV downloads, interactive charts, CSV/manual
+predictions, model evaluation and a usage guide. Its 381 reference predictions match
+the package, with desktop and mobile browser checks recorded in the
+[local validation report](docs/SHINY_LOCAL_VALIDATION_20261214.md).
+To launch from the repository after installing the dependencies and metabricER:
+
+```r
+shiny::runApp("shiny", launch.browser = TRUE)
+```
+
+Online shinyapps.io deployment, public repository access and installation directly
+from GitHub remain to be verified. See the [handoff guide](docs/DEPLOYMENT_HANDOFF.md)
+and [rubric checklist](docs/REVIEW_AND_RUBRIC.md) for the remaining steps.
 
 ```text
 project/

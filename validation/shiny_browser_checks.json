@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "Desktop overview and real cohort charts rendered",
+    "Database opened with all 1,904 patients",
+    "ER-negative filter yields 445 patients",
+    "Filtered CSV contains matching patients and all 693 fields",
+    "Full CSV download is byte-identical to the verified source",
+    "All 693 field descriptions are available and downloadable",
+    "Filtered distribution and scatter charts render",
+    "Browser CSV upload/download reproduces all 381 package predictions",
+    "Invalid upload reports the missing gene and clears old results",
+    "Manual ER-negative example is scored correctly",
+    "Manual input changes clear stale results; NA imputation and download work",
+    "Model charts and matching usage guide render",
+    "390px mobile navigation and prediction inputs fit the viewport"
+  ],
+  "javascript_errors": [],
+  "http_failures": [],
+  "browser": "156.0.8078.79",
+  "desktop_viewport": "1440x1000",
+  "mobile_viewport": "390x844",
+  "prediction_probability_max_error": 0.0,
+  "status": "PASS"
+}

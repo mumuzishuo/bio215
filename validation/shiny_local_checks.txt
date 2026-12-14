@@ -1,0 +1,7 @@
+R test session:  R version 4.5.0 (2025-04-11) 
+PASS: complete data and 693-field dictionary; cohort/search filters; full/filtered CSV identity;
+PASS: reactive plots, manual scoring, saved-median imputation and stale-result clearing;
+PASS: 381 uploaded predictions match the R package; invalid uploads clear previous results.
+PACKAGE VERSIONS
+     shiny      bslib         DT     plotly metabricER 
+  "1.10.0"    "0.9.0"     "0.33"   "4.10.4"    "0.1.0" 
