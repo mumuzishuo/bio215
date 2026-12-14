@@ -33,10 +33,11 @@ Version 0.1.0 passes local installation, all reference/input tests and
 `R CMD check --no-manual` with 0 errors, warnings or notes. Windows R 4.6 source
 installation and the ten example predictions have also been confirmed by the user.
 
-The [`shiny/` local app, version 0.2.0](shiny/README.md), provides the complete 1,904-patient,
+The [`shiny/` local app, version 0.2.1](shiny/README.md), provides the complete 1,904-patient,
 693-field database, filtering and CSV downloads, interactive distributions, gene heatmaps,
 mutation frequencies, CSV/manual predictions and model interpretation. The
-[cover illustration](shiny/COVER.md) is labelled separately from cohort data.
+[cover notes](shiny/COVER.md) document the illustrative artwork.
+The [0.2.1 checks](validation/shiny_0.2.1.json) cover font sizes, responsive layout, touch gestures and the local launch.
 The [0.2.0 checks](docs/SHINY_0.2.0.md) cover chart exports and filter behaviour. Its 381 reference predictions match
 the package, with desktop and mobile browser checks recorded in the
 [local validation report](docs/SHINY_LOCAL_VALIDATION_20261214.md).

@@ -1,5 +1,11 @@
 // Keep the top-level navigation predictable on phones and for keyboard users.
 document.addEventListener('DOMContentLoaded', () => {
+  // A swipe scrolls the matrix. A tap still shows Plotly's cell tooltip.
+  document.querySelectorAll('.matrix-scroll').forEach(matrix => {
+    matrix.addEventListener('touchstart', event => {
+      if (matrix.scrollWidth > matrix.clientWidth) event.stopPropagation();
+    }, {capture:true, passive:true});
+  });
   const menu = document.querySelector('#main_nav');
   const toggler = document.querySelector('.navbar-toggle, .navbar-toggler');
   if (toggler) toggler.setAttribute('aria-label','Toggle navigation');

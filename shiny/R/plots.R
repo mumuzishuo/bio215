@@ -26,19 +26,19 @@ mutation_summary <- function(d) {
 full_mut <- mutation_summary(dataset)
 importance <- read.csv(file.path(app_dir, "data", "gene_importance.csv"))
 stopifnot(setequal(importance$gene, model_info$genes))
-chart_font <- list(family = "Segoe UI, Arial, sans-serif", size = 12, color = "#415974")
+chart_font <- list(family = "Segoe UI, Arial, sans-serif", size = 14, color = "#344f69")
 chart_finish <- function(p, name, left = 50, bottom = 50, top = 20, right = 23, legend = FALSE, ...) {
   p <- plotly::layout(p, font = chart_font, paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
     margin = list(l = left, r = right, t = top, b = bottom), showlegend = legend,
-    legend = list(orientation = "h", y = 1.04, yanchor = "bottom", x = 0, font = list(size = 11)),
-    hoverlabel = list(bgcolor = "#10283e", font = list(color = "#ffffff")), ...)
+    legend = list(orientation = "h", y = 1.04, yanchor = "bottom", x = 0, font = list(size = 13)),
+    hoverlabel = list(bgcolor = "#10283e", font = list(color = "#ffffff", size = 14)), ...)
   config(p, displaylogo = FALSE, responsive = TRUE, scrollZoom = FALSE,
          modeBarButtonsToRemove = list("select2d", "lasso2d", "hoverCompareCartesian", "hoverClosestCartesian", "sendDataToCloud"),
          toImageButtonOptions = list(filename = paste0("METABRIC_", name), format = "png", scale = 2))
 }
 axis_style <- function(title = "", ...) {
-  c(list(title = list(text = title, font = list(size = 12)), gridcolor = "#e8eef2",
-         zeroline = FALSE, automargin = TRUE, tickfont = list(size = 11)), list(...))
+  c(list(title = list(text = title, font = list(size = 14)), gridcolor = "#e8eef2",
+         zeroline = FALSE, automargin = TRUE, tickfont = list(size = 13)), list(...))
 }
 plot_style <- function(p, x = NULL, y = NULL) {
   layout(p, font = chart_font, paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
@@ -152,7 +152,9 @@ matrix_plot <- function(mat, correlation = FALSE) {
     colorbar = list(thickness = 10, len = .82, nticks = 5, tickformat = ".1f"),
     hovertemplate = paste0("%{y} · %{x}<br>", desc, " %{z:.3f}<extra></extra>"))
   chart_finish(p, if (correlation) "spearman" else "median_expression", left = 73, right = 25,
-    bottom = 98, top = 8, xaxis = axis_style(type = "category", tickangle = -65, showgrid = FALSE),
+    bottom = if (correlation) 86 else 125, top = 8,
+    xaxis = axis_style(type = "category", tickangle = if (correlation) -90 else -65,
+                       tickmode = "array", tickvals = colnames(mat), ticktext = colnames(mat), showgrid = FALSE),
     yaxis = axis_style(type = "category", autorange = "reversed", showgrid = FALSE))
 }
 mutation_plot <- function(tab, compare = FALSE, compact = FALSE) {

@@ -1,0 +1,94 @@
+{
+  "version": "0.2.1",
+  "platform": "Linux, R 4.5.0, Chromium (emulated viewport and touch)",
+  "sha256": "bd78cd01cdb315cfae94013267c20cdcfbf705983441db459814b12ff75c61af",
+  "overview_widths_px": [
+    2048,
+    1440,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "browser_checks": "No cover badge or document-level horizontal overflow at tested widths",
+  "computed_font_sizes_px": [
+    {
+      "view": "home",
+      "width": 1440,
+      "sizes": {
+        ".hero-copy h1": 61.2,
+        ".hero-copy p": 18,
+        ".stat-label": 15,
+        ".chart-head h3": 18,
+        "#overview_cohorts .ytick text": 13,
+        ".comp-key": 14
+      }
+    },
+    {
+      "view": "database",
+      "width": 1440,
+      "sizes": {
+        "body": 16.32,
+        ".control-label": 15,
+        "#patient_table tbody td": 15,
+        ".small-note": 14
+      }
+    },
+    {
+      "view": "visualise",
+      "width": 1440,
+      "sizes": {
+        "#relation_plot .xtick text": 13,
+        "#relation_plot .legendtext": 13,
+        "#relation_plot .xtitle": 14,
+        ".selectize-input": 16
+      }
+    },
+    {
+      "view": "panel",
+      "width": 1440,
+      "sizes": {
+        "#profile_plot .xtick text": 13,
+        "#correlation_plot .ytick text": 13
+      }
+    },
+    {
+      "view": "predict",
+      "width": 1440,
+      "sizes": {
+        "#batch_scores .ytick text": 13,
+        "#csv_results td": 15
+      }
+    },
+    {
+      "view": "model",
+      "width": 1440,
+      "sizes": {
+        "#importance_plot .ytick text": 13,
+        ".stat-label": 15
+      }
+    },
+    {
+      "view": "guide",
+      "width": 1440,
+      "sizes": {
+        ".guide-step p": 16.32,
+        ".guide-step h4": 16
+      }
+    }
+  ],
+  "touch_390px": [
+    "tips CDK6 · HSD17B4Spearman ρ -0.301",
+    "after swipe [80, 406, 326]",
+    "PASS touch [] []"
+  ],
+  "bundle": {
+    "status": "PASS",
+    "launch": "source(setup.R) in self-contained app directory",
+    "samples": 10,
+    "positive": 5,
+    "negative": 5,
+    "javascript_errors": [],
+    "http_failures": []
+  }
+}

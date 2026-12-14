@@ -1,6 +1,6 @@
 # METABRIC Explorer cover
 
-The built-in OpenAI image generator created the cover for this site. The locally served WebP file is `www/cell-atlas.webp`. It is a conceptual cell illustration and carries an on-page label. It does not depict a METABRIC specimen or provide evidence for an analysis. Charts and predictions come from separate numerical sources.
+The built-in OpenAI image generator created the cover for this site. The locally served WebP file is `www/cell-atlas.webp`. It is a conceptual cell illustration. It does not depict a METABRIC specimen or provide evidence for an analysis. Charts and predictions come from separate numerical sources.
 
 ## Image prompt
 

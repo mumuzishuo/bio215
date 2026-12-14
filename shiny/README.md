@@ -1,4 +1,4 @@
-# METABRIC Explorer 0.2.0 — local Shiny app
+# METABRIC Explorer 0.2.1 — local Shiny app
 
 本地网站包含六个页面：Overview、Database、Visualise、Predict、Model、Guide。在线 shinyapps.io 部署尚未完成。
 

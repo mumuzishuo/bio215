@@ -151,7 +151,7 @@ ui <- page_navbar(
                 tags$li(a("Pereira et al., Nature Communications (2016)", href = "https://doi.org/10.1038/ncomms11479", target = "_blank"))),
         p("Website and R-package maintainer: Shengjie Sun"),
         a("sunshengjie383@163.com", href = "mailto:sunshengjie383@163.com"),
-        p(class = "small-note", "The cover is an AI-generated illustration. All charts use the supplied data, uploaded samples or archived model results."))),
+        p(class = "small-note", "Charts use the supplied data, uploaded samples or archived model results."))),
     source_footer)
 )
 

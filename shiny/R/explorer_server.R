@@ -15,7 +15,7 @@ output$overview_er <- renderPlotly({
     textinfo = "none", hovertemplate = "%{label}<br>%{value} patients (%{percent})<extra></extra>")
   config(layout(p, font = chart_font, paper_bgcolor = "rgba(0,0,0,0)", showlegend = FALSE,
     margin = list(l = 3, r = 3, b = 8, t = 8),
-    annotations = list(list(x = .5, y = .5, text = paste0("<b>", r$label, "</b><br><span style='font-size:13px'>status</span>"),
+    annotations = list(list(x = .5, y = .5, text = paste0("<b>", r$label, "</b><br><span style='font-size:14px'>status</span>"),
     showarrow = FALSE, font = list(size = 24, color = navy)))), displayModeBar = FALSE)
 })
 output$receptor_legend <- renderUI({
@@ -144,7 +144,7 @@ score_chart <- function(scores, groups) {
     shapes = list(list(type = "line", x0 = threshold, x1 = threshold, yref = "paper", y0 = 0, y1 = .9,
       line = list(dash = "dot", color = navy, width = 1.5))),
     annotations = list(list(x = threshold, y = .98, yref = "paper", showarrow = FALSE,
-      text = sprintf("Cutoff %.3f", threshold), bgcolor = "#f0f4f7", borderpad = 4, font = list(size = 11))))
+      text = sprintf("Cutoff %.3f", threshold), bgcolor = "#f0f4f7", borderpad = 4, font = list(size = 13))))
 }
 output$test_scores <- renderPlotly(score_chart(test_predictions$prob_pos, test_predictions$er_status))
 output$batch_scores <- renderPlotly({
