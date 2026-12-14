@@ -23,14 +23,16 @@
 
 ## Repository Structure (5-Stage Mirrored Layout)
 
-This GitHub repository contains **modeling assets only**: 20 modular R scripts (`scripts/`), stage-organized result tables (`outputs/<stage>/tables/`), publication figures (`outputs/<stage>/figures/`), environment package versions (`table4_package_versions.csv`), and documentation. Intermediate binary caches (`outputs/*/rds/`) are excluded via `.gitignore` and regenerated automatically when running `run_all.R`.
+This GitHub repository contains **modeling assets only**: the raw dataset (`data/`), 20 modular R scripts (`scripts/`), stage-organized result tables (`outputs/<stage>/tables/`), publication figures (`outputs/<stage>/figures/`), intermediate R objects (`outputs/<stage>/rds/`), environment package versions (`table4_package_versions.csv`), and documentation.
 
 ```text
 project/
-├── .gitignore                                 # Ignores intermediate outputs/*/rds/ caches & OS temp files
-├── README.md                                  # Modeling overview & stage-by-stage table/figure manifest
+├── .gitignore                                 # Ignores macOS & R temporary files
+├── README.md                                  # Modeling overview & stage-by-stage artifact manifest
 ├── METABRIC_ER_Model_Build_Guide.md           # Step-by-step Chinese modeling guide (20 scripts)
 ├── table4_package_versions.csv                # R & CRAN package versions used for full reproducibility
+├── data/
+│   └── METABRIC_RNA_Mutation.csv              # Raw METABRIC cohort dataset (1,904 x 693)
 ├── scripts/
 │   ├── 0_utils/                               # Shared config, helpers, and master runner
 │   │   ├── 00_config_and_utils.R
@@ -60,12 +62,12 @@ project/
 │       ├── 18_permutation_and_shap.R
 │       ├── 19_plot_fig5_shap_global.R
 │       └── 20_plot_fig6_shap_dependence_cases.R
-└── outputs/                                   # Tracked modeling outputs (tables/ & figures/ only; rds/ gitignored)
-    ├── 1_data_process/               {tables/, figures/}
-    ├── 2_feature_selection/          {tables/, figures/}
-    ├── 3_model_training_and_cv/      {tables/}
-    ├── 4_test_eval_and_robustness/   {tables/, figures/}
-    └── 5_model_interpretation/       {tables/, figures/}
+└── outputs/                                   # Mirrored 5-stage outputs (tables/, figures/, rds/)
+    ├── 1_data_process/               {tables/, figures/, rds/}
+    ├── 2_feature_selection/          {tables/, figures/, rds/}
+    ├── 3_model_training_and_cv/      {tables/, rds/}
+    ├── 4_test_eval_and_robustness/   {tables/, figures/, rds/}
+    └── 5_model_interpretation/       {tables/, figures/, rds/}
 ```
 
 ---
@@ -77,7 +79,7 @@ project/
 | :--- | :--- | :--- |
 | `01_load_and_audit_columns.R` | `table_s1_column_audit.csv`<br>`table_s2_ihc_concordance_raw.csv`<br>*(Also writes `table4_package_versions.csv` at project root)* | — |
 | `02_clinical_baseline_table1.R` | `table1_clinical_baseline.csv` | — |
-| `03_stratified_split_and_cv.R` | *(Writes local intermediate cache `rds/03_split_and_folds.rds`, gitignored)* | — |
+| `03_stratified_split_and_cv.R` | *(Writes `outputs/1_data_process/rds/03_split_and_folds.rds`)* | — |
 | `04_train_differential_expression.R` | `table_train_de_genes.csv` | — |
 | `05_plot_fig1_workflow.R` | — | `fig1_workflow_diagram.{png,pdf}` |
 
@@ -119,7 +121,7 @@ project/
 ```bash
 Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
 ```
-*(Total runtime: ~7–8 minutes on Apple Silicon. Intermediate `outputs/*/rds/` caches are recreated locally during execution and kept out of version control via `.gitignore`. Absolute paths are intentionally preserved during modeling and will be unified to relative repository paths during final group integration.)*
+*(Total runtime: ~7–8 minutes on Apple Silicon. Intermediate `outputs/*/rds/` objects are also archived in this repository so individual downstream analysis or plotting scripts can be re-run directly without retraining. Absolute paths are intentionally preserved during modeling and will be unified to relative repository paths during final group integration.)*
 
 ---
 
