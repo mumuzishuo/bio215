@@ -1,6 +1,3 @@
-# Intermediate pipeline RDS caches (regenerated automatically by scripts/0_utils/run_all.R)
-outputs/*/rds/
-
 # macOS & R temporary files
 .DS_Store
 .Rhistory

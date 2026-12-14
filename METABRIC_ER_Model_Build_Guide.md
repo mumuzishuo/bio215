@@ -9,7 +9,7 @@
 
 ## 0. 全局概览与方法学边界说明
 
-本版本将全部建模脚本与产出按 **5 大阶段镜像分层**（`scripts/<stage>/` ↔ `outputs/<stage>/{tables,figures}/`，中间缓存 `rds/` 经 `.gitignore` 排除，建模软件环境版本表 `table4_package_versions.csv` 置于项目根目录），并严格界定每一项评估指标的统计学边界：
+本版本将全部建模脚本与产出按 **5 大阶段镜像分层**（`scripts/<stage>/` ↔ `outputs/<stage>/{tables,figures,rds}/`，原始数据集存于 `data/`，建模软件环境版本表 `table4_package_versions.csv` 置于项目根目录），并严格界定每一项评估指标的统计学边界：
 
 1. **标签相关步骤零泄漏（明确区分上游预标准化局限）**：
    * 全部**有监督/标签相关步骤**——差异表达分析、共识特征选择、特征工程方向确定、超参数调优与 OOF 阈值选择——均**严格限定在 80% 训练集（`n = 1,523`）或其内层训练折中执行**，20% 独立测试集（`n = 381`）全程锁存，仅在最终评估时打开一次。
@@ -29,7 +29,7 @@
 ## 1. 5 阶段镜像目录结构与 20 脚本解析
 
 
-| 阶段目录 | 脚本文件 | 产出 Tables (`outputs/<stage>/tables/`) | 产出 Figures (`outputs/<stage>/figures/`) | 本地中间缓存（gitignored） |
+| 阶段目录 | 脚本文件 | 产出 Tables (`outputs/<stage>/tables/`) | 产出 Figures (`outputs/<stage>/figures/`) | 产出 RDS (`outputs/<stage>/rds/`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **`0_utils/`** | `00_config_and_utils.R` | —（全局配置、5 阶段路径、指标、FE、共享 4 方法排序器、绘图主题） | — | 被 `01`–`20` `source()` |
 | **`0_utils/`** | `run_all.R` | —（一键顺序执行 `01`–`20`） | — | 全流程可复现产物 |

@@ -1,25 +1,21 @@
 # 从现有建模成果接续 Shiny 与 R 包
 
-当前阶段先完成模型交接与一致性验证。网站和 R 包尚未实现；本目录中的导出脚本也尚未对原始模型运行，不能把代码存在当作部署完成。
+模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包核心预测接口已有源码和通过的核心测试，维护者元数据及正式安装验收待完成；Shiny 尚未实现。下文保留交接步骤供复现使用。
 
-## 1. 当前缺少什么
+## 1. 已找回的模型与数据
 
-仓库将 `outputs/*/rds/` 设为忽略目录，因此原始模型没有随 GitHub 一起交付。训练同学的本地项目应有：
+当前 main 已上传原始模型、完整 CSV 与各阶段 RDS，并取消了 RDS 的忽略规则：
 
 | 文件 | 用途 | 当前 GitHub 状态 |
 | --- | --- | --- |
-| `outputs/4_test_eval_and_robustness/rds/12_final_models_eval.rds` | 冻结的模型、截距、22 个系数、15 基因顺序、FE 参数、训练集填补中位数、阈值和对照预测 | 缺少 |
-| `METABRIC_RNA_Mutation.csv` | 网站浏览、图表与下载所需的整个原始数据集 | 缺少 |
+| `outputs/4_test_eval_and_robustness/rds/12_final_models_eval.rds` | 冻结的模型、截距、22 个系数、15 基因顺序、FE 参数、训练集填补中位数、阈值和对照预测 | 已上传并验证 |
+| `METABRIC_RNA_Mutation.csv` | 网站浏览、图表与下载所需的整个原始数据集 | 已上传并验证 |
 | `scripts/0_utils/00_config_and_utils.R` | 原始 `apply_fe()` 定义 | 已有 |
 | Stage 4 的系数表和逐样本预测表 | 核对收到的模型是否对应当前已报告结果 | 已有 |
 
-请先联系原建模同学，索取前两项。可直接转发以下文字：
+原模型和原始数据已经确认对应，无需为网站或 R 包重新训练。
 
-> 网站和 R 包要复用原来评估过的模型，请提供原项目中的 `outputs/4_test_eval_and_robustness/rds/12_final_models_eval.rds`，以及当时使用的完整 `METABRIC_RNA_Mutation.csv`。目前 GitHub 的系数 CSV 缺少截距和训练集填补参数，无法单独用于部署。请保留原文件；不需要重新训练模型。也可以在本地用交接导出脚本生成经过预测一致性核对的小型模型包。
-
-这些文件不会由本脚本自动公开或上传。公开数据分发时应保留来源、版本与许可信息。
-
-## 2. 找回文件后执行这一步
+## 2. 导出模型的复现方法
 
 在包含现有 `scripts/` 和 `outputs/` 的仓库根目录打开 RStudio。将收到的原始模型放到上表对应位置，运行：
 
@@ -60,7 +56,7 @@ export_model_bundle(project_dir = ".", model_path = file.choose())
 | `model_coefficients.csv` | 包含截距的完整系数表 |
 | `model_manifest.dcf` / `export_session.txt` / `MD5SUMS.csv` | 版本、运行环境与文件身份记录 |
 
-预期终端出现两条 `[PASS]`。这是预期输出，尚不是本次已获得的原模型运行结果。若已存在同名导出目录，脚本会停止，可通过 `export_dir` 指定新目录，保留之前的成果。
+本次实际运行已出现两条 `[PASS]`：381 条类别全部一致，最大概率差异 `9.99e-16`。若已存在同名导出目录，脚本会停止，可通过 `export_dir` 指定新目录，保留之前的成果。
 
 `glmnet` 只在交接时用于对照原模型。后续预测可以使用已经核验的固定系数与原 FE，不必重新训练，也不必在网站启动时加载全部竞争模型。
 
@@ -73,7 +69,7 @@ export_model_bundle(project_dir = ".", model_path = file.choose())
 公开来源可用于恢复完整 CSV，但不能代替原建模同学对数据版本的确认：
 
 - [Kaggle 数据页](https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric)
-- [作者存放于 Zenodo 的 v2](https://zenodo.org/records/4768795)，页面列出 MD5 `403f3c05f2ee8bd4d403ac59e7396f16`。这是该公开副本的标识，尚未与原项目数据做字节核对。
+- [作者存放于 Zenodo 的 v1](https://zenodo.org/records/4768794)，MD5 `c619471beb87af0f9fd4e4a40058654d` 与本次上传文件完全相同。v2 是不同版本，不用于替换当前模型的数据。
 
 ## 4. 两个软件模块的共享接口
 
@@ -97,7 +93,7 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 | 新数据标准化 | 不能按每次上传的数据重新计算 z-score，否则单行与批量预测会改变含义 |
 | 模型版本 | 网站、包与报告共用同一个模型版本、阈值和预处理 |
 
-这套接口描述的是开发目标。当前提交仅准备交接工具，没有宣称这些函数已经实现。
+上述四个函数已在 `metabricER/R/predict_er.R` 中实现并通过核心测试。包当前尚缺确认后的维护者元数据及正式安装验收。
 
 网站应包含 Home、Database、Visualisation、Prediction、Model Performance、Help。Database 提供完整原始 CSV 的浏览、筛选和下载；Prediction 同时提供 CSV 上传、手动输入、示例和结果下载。两个模块可分别展示探索所用字段和模型所需字段，原始数据中被排除的临床变量仍可用于数据库浏览。
 
@@ -110,4 +106,4 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 5. 部署至 shinyapps.io，检查上传、手填、筛选、下载及异常输入。
 6. 确认公开访问并完成截图，再撰写与实际界面一致的 Website Usage。
 
-本阶段需要反馈：找回的文件清单，以及交接脚本两条 `[PASS]` 或完整错误信息。没有模型时先完成文件交接，不必重跑所有建模脚本。
+本阶段模型交接已完成。下一项需要确认公开的维护者姓名/邮箱，然后完成正式安装和 R CMD check；不必重跑建模脚本。
