@@ -12,8 +12,8 @@ https://creativecommons.org/licenses/by/4.0/
 The dataset is also distributed at:
 https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric
 
-The example input selects the first ten rows of the original training split,
-retaining the 15 input genes. The fixture selects 381 held-out rows and the saved
+The example input selects the first five ER-positive and first five ER-negative
+rows of the original training split, retaining the 15 input genes. The fixture selects 381 held-out rows and the saved
 model outcomes. Patient identifiers and clinical metadata are omitted from
 these package files. They retain the source-data attribution and terms.
 

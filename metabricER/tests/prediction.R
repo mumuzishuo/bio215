@@ -26,7 +26,8 @@ stopifnot(length(scores) == 381L,
           identical(predict_er(reference_x), reference_y$predicted_class))
 
 pred <- predict_er(x, type = "both")
-stopifnot(identical(predict_er(x), pred$predicted_class), all(pred$n_imputed == 0L),
+stopifnot(setequal(pred$predicted_class, c("Negative", "Positive")),
+          identical(predict_er(x), pred$predicted_class), all(pred$n_imputed == 0L),
           identical(predict_er(x[, rev(names(x))]), pred$predicted_class),
           identical(predict_er(cbind(sample_id = seq_len(nrow(x)), x)),
                     pred$predicted_class))

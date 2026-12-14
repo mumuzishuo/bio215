@@ -2,7 +2,8 @@ Package: metabricER
 Type: Package
 Title: Frozen Transcriptomic ER Status Predictions for METABRIC
 Version: 0.1.0
-Authors@R: person(given = "@@NAME@@", email = "@@EMAIL@@", role = c("aut", "cre"))
+Authors@R: person(given = "Shengjie", family = "Sun",
+    email = "sunshengjie383@163.com", role = c("aut", "cre"))
 Description: Provides a fixed elastic net model for estrogen receptor status
     prediction from fifteen METABRIC mRNA gene expression columns. Reuses the
     evaluated coefficients, feature engineering, training medians and decision

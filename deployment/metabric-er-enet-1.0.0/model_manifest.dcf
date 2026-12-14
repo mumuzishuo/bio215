@@ -4,7 +4,7 @@ InputScale: Provided METABRIC cohort-level mRNA z-scores; no new
         scaling
 TrainingRows: 1523
 TestRows: 381
-ExportedAtUTC: 2026-12-14 05:55:34 UTC
+ExportedAtUTC: 2026-12-14 06:09:22 UTC
 ExportRuntimeR: 4.5.0
 VerificationGlmnet: 4.1.8
 ModelArtifactMD5: 88bfed0c97438e46302018ef7dfdd145

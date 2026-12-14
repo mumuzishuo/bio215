@@ -28,9 +28,10 @@ This repository contains the original modeling assets and a shared prediction in
 The final-model RDS, source CSV and intermediate objects are now tracked. Their
 identity and prediction parity have been verified by running R; see the
 [2026-12-14 asset verification](docs/ASSET_VERIFICATION_20261214.md).
-The draft `metabricER/` interface shares the frozen model and has passed core
-scoring tests. Package installation awaits completed maintainer metadata; Shiny
-is not yet implemented. See the [handoff guide](docs/DEPLOYMENT_HANDOFF.md) and
+The [`metabricER/` package](metabricER/README.md) shares the frozen model.
+Version 0.1.0 passes local installation, all reference/input tests and
+`R CMD check --no-manual` with 0 errors, warnings or notes. Shiny is not yet
+implemented; installation from GitHub must still be verified from a user session. See the [handoff guide](docs/DEPLOYMENT_HANDOFF.md) and
 [rubric checklist](docs/REVIEW_AND_RUBRIC.md) for the remaining steps.
 
 ```text

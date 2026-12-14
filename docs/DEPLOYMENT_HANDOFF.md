@@ -1,6 +1,6 @@
 # 从现有建模成果接续 Shiny 与 R 包
 
-模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包核心预测接口已有源码和通过的核心测试，维护者元数据及正式安装验收待完成；Shiny 尚未实现。下文保留交接步骤供复现使用。
+模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包 0.1.0 的核心接口、文档、维护者元数据与示例已完成，本地安装和 R CMD check 已通过；Shiny 尚未实现。下文保留交接步骤供复现使用。
 
 ## 1. 已找回的模型与数据
 
@@ -76,8 +76,9 @@ export_model_bundle(project_dir = ".", model_path = file.choose())
 建议包名使用 `metabricER`，以实际可用名称为准；可放在仓库的 `metabricER/` 子目录中。此时安装指令为：
 
 ```r
-# 待软件包实现、验证且仓库可访问后才可使用；当前不是已完成的安装入口。
-remotes::install_github("mumuzishuo/bio215", subdir = "metabricER")
+# 当前开发版位于此分支；私有仓库需要当前 R 会话具有访问权限。
+remotes::install_github("mumuzishuo/bio215",
+  ref = "codex/deployment-handoff-v1", subdir = "metabricER", upgrade = "never")
 ```
 
 R 包优先实现一个明确接口，Shiny 调用这个接口：
@@ -93,7 +94,7 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 | 新数据标准化 | 不能按每次上传的数据重新计算 z-score，否则单行与批量预测会改变含义 |
 | 模型版本 | 网站、包与报告共用同一个模型版本、阈值和预处理 |
 
-上述四个函数已在 `metabricER/R/predict_er.R` 中实现并通过核心测试。包当前尚缺确认后的维护者元数据及正式安装验收。
+上述四个函数已在 `metabricER/R/predict_er.R` 中实现并通过核心测试。已由 Shengjie Sun 维护，本地安装和 `R CMD check --no-manual` 均通过（0 ERROR / WARNING / NOTE）；从用户会话直接 GitHub 安装及跨电脑验证待完成。
 
 网站应包含 Home、Database、Visualisation、Prediction、Model Performance、Help。Database 提供完整原始 CSV 的浏览、筛选和下载；Prediction 同时提供 CSV 上传、手动输入、示例和结果下载。两个模块可分别展示探索所用字段和模型所需字段，原始数据中被排除的临床变量仍可用于数据库浏览。
 
@@ -106,4 +107,4 @@ R 包优先实现一个明确接口，Shiny 调用这个接口：
 5. 部署至 shinyapps.io，检查上传、手填、筛选、下载及异常输入。
 6. 确认公开访问并完成截图，再撰写与实际界面一致的 Website Usage。
 
-本阶段模型交接已完成。下一项需要确认公开的维护者姓名/邮箱，然后完成正式安装和 R CMD check；不必重跑建模脚本。
+本阶段模型交接及包的本地安装检查已完成。下一项是在用户的 RStudio 中安装开发分支并运行示例，随后接入 Shiny；不必重跑建模脚本。

@@ -10,9 +10,9 @@ library(metabricER)
 columns, using the frozen elastic net model evaluated in the BIO215 project.
 The same prediction function is intended for the Shiny app.
 
-Development status: scoring and input-validation tests have passed in R.
-Maintainer metadata, package installation and R CMD check are pending; the
-installation commands below apply after DESCRIPTION is completed.
+Version 0.1.0 has been installed and tested locally. `R CMD check --no-manual`
+completed with **0 errors, 0 warnings and 0 notes** on R 4.5.0 / Debian 13.
+Maintainer: Shengjie Sun <sunshengjie383@163.com>.
 
 Install from the development branch (repository access is required while private):
 
@@ -23,6 +23,8 @@ remotes::install_github("mumuzishuo/bio215",
 ```
 
 After the reviewed package is merged, omit `ref` to install the default branch.
+The GitHub installation command still needs verification from a user session
+with repository access; local source installation has passed.
 
 ```{r usage}
 x <- example_er()

@@ -46,7 +46,7 @@ export_model_bundle <- function(project_dir = ".", model_path = NULL,
   d <- readRDS(model_path)
   required <- c("champion_glmnet", "champion_intercept", "champion_betas",
                 "top15_genes", "fe_params", "fe_feature_names", "thr_oof",
-                "X_tr_15", "X_te_15", "X_te_fe", "test_probs")
+                "X_tr_15", "X_te_15", "X_te_fe", "y_tr", "test_probs")
   if (!is.list(d) || !all(required %in% names(d))) {
     stop("The RDS is not the expected script-12 final-model artifact.", call. = FALSE)
   }
@@ -161,7 +161,11 @@ export_model_bundle <- function(project_dir = ".", model_path = NULL,
                         missing_value_replacement = unname(d$fe_params$medians[genes]),
                         train_min = unname(bundle$train_min),
                         train_max = unname(bundle$train_max)), "input_schema.csv")
-  write_csv(as.data.frame(utils::head(train_x, 10L), check.names = FALSE), "example_input.csv")
+  example_rows <- c(utils::head(which(d$y_tr == 1L), 5L),
+                    utils::head(which(d$y_tr == 0L), 5L))
+  stopifnot(length(example_rows) == 10L)
+  write_csv(as.data.frame(train_x[example_rows, , drop = FALSE], check.names = FALSE),
+            "example_input.csv")
   write_csv(as.data.frame(test_x, check.names = FALSE), "parity_input.csv")
   write_csv(data.frame(row_id = seq_len(nrow(test_x)), probability_positive = p_formula,
                         predicted_class = classes), "parity_expected.csv")

@@ -52,6 +52,8 @@
 
 实际执行核心函数与测试代码，已通过：全部 381 条参考概率与类别；列重排；附加元数据列；逐行与批量一致性；部分 NA 的固定训练中位数填补；缺列、非数值、factor、Inf、NaN、整行缺失、空输入和重复列名错误处理。四份 Rd 帮助文件已通过 R 解析。
 
-当前接口测试采用独立环境加载 R 源码，尚不等于安装测试。维护者姓名/邮箱确认后才生成正式 DESCRIPTION，随后执行包安装和 R CMD check。当前仍为开发草稿，不将源码检查写成已完成的 GitHub 安装或网站部署。
+首先在独立环境加载源码验证，随后使用确认后的维护者信息 Shengjie Sun / sunshengjie383@163.com 完成正式 DESCRIPTION 与 LICENSE，并实际执行源码安装、安装后的测试、R CMD build 及 `R CMD check --no-manual`。最终结果 **Status: OK，0 ERROR / WARNING / NOTE**。检查日志保存于 `validation/metabricER_0.1.0_R-CMD-check.txt`。
 
-下一阶段：完成包元数据与安装验收，然后让 Shiny 直接调用 `metabricER::predict_er()`，继续数据库和网站开发。
+示例现从训练集各选 5 个 ER+ 与 ER− 样本，未用测试数据选择演示输入。GitHub 用户会话安装、Windows/macOS 安装与网站线上部署尚未验证；本地检查不替代这些验收。
+
+下一阶段：用户 RStudio 安装示例验收，然后让 Shiny 直接调用 `metabricER::predict_er()`，继续数据库和网站开发。
