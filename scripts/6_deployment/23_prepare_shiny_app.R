@@ -9,7 +9,7 @@ prepare_shiny_app <- function(project_dir = ".", destination, package_archive = 
   stopifnot(file.exists(file.path(app_source, "app.R")), file.exists(raw),
             unname(tools::md5sum(raw)) == "c619471beb87af0f9fd4e4a40058654d")
   dir.create(destination, recursive = TRUE)
-  relative <- c("app.R", "setup.R", "README.md", "LICENSE", "R", "www", "data")
+  relative <- c("app.R", "setup.R", "README.md", "COVER.md", "LICENSE", "R", "www", "data")
   for (entry in relative) {
     if (!file.copy(file.path(app_source, entry), destination, recursive = TRUE)) {
       stop("Could not copy app resource: ", entry)

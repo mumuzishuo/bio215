@@ -10,6 +10,22 @@ with(app_env, {
             all(nzchar(dictionary$description)), sum(dictionary$model_input == "Required gene") == 15L,
             sum(dictionary$block == "Clinical") == 31L,
             sum(dictionary$block == "mRNA") == 489L, sum(dictionary$block == "Mutation") == 173L)
+  # Check numerical chart data against source columns, independently of Plotly.
+  for (mode in c("age", "cohort", "subtype")) {
+    m <- composition_counts(mode)
+    stopifnot(sum(m) == 1904, all(colSums(m) == c(1459, 445)), all(rowSums(m) > 0))
+  }
+  full_panel <- panel_matrices(dataset, subtype_field)
+  stopifnot(identical(dim(full_panel$profile), c(15L, 7L)),
+            all(abs(diag(full_panel$corr) - 1) < 1e-12),
+            abs(full_panel$corr["GATA3", "MAPT"] - cor(rank(dataset$gata3), rank(dataset$mapt))) < 1e-12,
+            full_panel$profile["GATA3", "LumA (n=679)"] == median(dataset$gata3[dataset[[subtype_field]] == "LumA"]))
+  neg <- dataset[dataset$er_status == "Negative", ]
+  neg_mut <- mutation_summary(neg)
+  stopifnot(nrow(full_mut) == 173, full_mut$gene[1] == "PIK3CA", full_mut$annotated[1] == 795,
+            all(is.na(neg_mut$ER_positive)), all(neg_mut$ER_negative == neg_mut$frequency),
+            neg_mut$annotated[neg_mut$gene == "TP53"] == sum(neg$tp53_mut != "0"),
+            all(is.na(panel_matrices(neg[1:2, ], "er_status")$corr)))
   full <- filter_metabric(dataset, c("Positive", "Negative"), as.character(1:5), age_limits)
   stopifnot(identical(full, dataset))
   stopifnot(nrow(filter_metabric(dataset, "Positive", 1:5, age_limits)) == 1459L,
@@ -48,6 +64,17 @@ shiny::testServer(app_env$server, {
     value <- output[[plot]]
     stopifnot(!is.null(value))
   }
+  session$setInputs(overview_gene = "gata3", receptor = "her2_status", composition = "age",
+                    dist_kind = "histogram", pair_kind = "density", mut_n = "12",
+                    matrix_group = app_env$subtype_field, importance_metric = "logloss")
+  stopifnot(receptor()$n[["Positive"]] == 236L, nrow(top_genes()) == 12L)
+  for (plot in c("overview_density", "overview_mut", "profile_plot", "correlation_plot",
+                 "mutation_rank", "mutation_er", "importance_plot", "test_scores")) {
+    stopifnot(!is.null(output[[plot]]))
+  }
+  session$setInputs(load_example = 1)
+  session$setInputs(csv_predict = 1)
+  stopifnot(sum(csv_state$result$predicted_class == "Positive") == 5L, !is.null(output$batch_scores))
   values <- as.list(app_env$examples[1L, , drop = FALSE])
   names(values) <- paste0("gene_", names(values))
   do.call(session$setInputs, values)
@@ -62,7 +89,7 @@ shiny::testServer(app_env$server, {
   stopifnot(manual_state$result$n_imputed == 1L)
   session$setInputs(csv_file = data.frame(name = "reference.csv", size = file.info(upload_path)$size,
                                          type = "text/csv", datapath = upload_path))
-  session$setInputs(csv_predict = 1)
+  session$setInputs(csv_predict = 2)
   stopifnot(nrow(csv_state$result) == 381L,
             max(abs(csv_state$result$probability_positive - expected$probability_positive)) < 1e-12,
             identical(csv_state$result$predicted_class, expected$predicted_class))
@@ -71,7 +98,7 @@ shiny::testServer(app_env$server, {
   session$setInputs(csv_file = data.frame(name = "missing_gene.csv", size = file.info(invalid)$size,
                                          type = "text/csv", datapath = invalid))
   stopifnot(is.null(csv_state$result))
-  session$setInputs(csv_predict = 2)
+  session$setInputs(csv_predict = 3)
   stopifnot(is.null(csv_state$result), grepl("Missing required gene columns", csv_state$error, fixed = TRUE))
   utils::write.csv(fixture[FALSE, ], invalid, row.names = FALSE)
   session$setInputs(csv_file = data.frame(name = "empty.csv", size = file.info(invalid)$size,
@@ -81,3 +108,4 @@ shiny::testServer(app_env$server, {
 cat("PASS: complete data and 693-field dictionary; cohort/search filters; full/filtered CSV identity;\n")
 cat("PASS: reactive plots, manual scoring, saved-median imputation and stale-result clearing;\n")
 cat("PASS: 381 uploaded predictions match the R package; invalid uploads clear previous results.\n")
+cat("PASS: subgroup medians, ranks, missing groups, 173 mutation fields, built-in example and new plots.\n")

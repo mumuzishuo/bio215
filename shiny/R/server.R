@@ -48,64 +48,22 @@ server <- function(input, output, session) {
     function(file) write.csv(cohort(), file, row.names = FALSE, na = ""), contentType = "text/csv")
   output$download_dictionary <- downloadHandler("METABRIC_field_guide.csv",
     function(file) write.csv(dictionary, file, row.names = FALSE), contentType = "text/csv")
-  output$overview_er <- renderPlotly({
-    counts <- table(factor(dataset$er_status, levels = c("Positive", "Negative")))
-    p <- plot_ly(labels = names(counts), values = as.numeric(counts), type = "pie", hole = 0.7,
-                  sort = FALSE, marker = list(colors = c(teal, rose)),
-                  textinfo = "none", hovertemplate = "%{label}<br>%{value} patients (%{percent})<extra></extra>")
-    config(layout(p, showlegend = TRUE, legend = list(orientation = "h", x = 0.18, y = -0.05),
-                   margin = list(l = 10, r = 10, b = 30, t = 5),
-                   annotations = list(list(x = 0.5, y = 0.5, text = "<b>1,904</b><br>patients", showarrow = FALSE,
-                                           font = list(size = 19, color = navy)))), displayModeBar = FALSE)
+  source(file.path(app_dir, "R", "explorer_server.R"), local = TRUE)
+  observeEvent(input$load_example, {
+    csv_state$frame <- examples
+    csv_state$result <- NULL
+    csv_state$error <- NULL
+    csv_state$origin <- "Built-in example"
   })
-  output$overview_cohorts <- renderPlotly({
-    counts <- as.data.frame(table(cohort = factor(dataset$cohort, levels = 1:5),
-                                  er = factor(dataset$er_status, levels = c("Positive", "Negative"))))
-    p <- plot_ly(counts, x = ~cohort, y = ~Freq, color = ~er, colors = c(teal, rose), type = "bar",
-                  hovertemplate = "Cohort %{x}<br>%{y} patients<extra>%{fullData.name}</extra>")
-    config(layout(plot_style(p, "Internal cohort", "Patients"), barmode = "stack"), displayModeBar = FALSE)
-  })
-  chart_data <- reactive({
-    req(input$plot_x, input$plot_y, input$plot_group)
-    d <- cohort()
-    validate(need(nrow(d) > 0L, "No patients match the Database filters. Reset or broaden the filters."))
-    d$.chart_group <- as.character(d[[input$plot_group]])
-    d$.chart_group[is.na(d$.chart_group) | !nzchar(d$.chart_group)] <- "Not recorded"
-    d
-  })
-  output$distribution_plot <- renderPlotly({
-    d <- chart_data(); f <- input$plot_x
-    d <- d[is.finite(d[[f]]), , drop = FALSE]
-    validate(need(nrow(d) > 0L, "No finite values for this variable in the current cohort."))
-    p <- plot_ly(d, x = ~.chart_group, y = d[[f]], color = ~.chart_group,
-                  colors = if (input$plot_group == "er_status") unname(status_colours[sort(unique(d$.chart_group))]) else "Set2",
-                  type = "box", boxpoints = "outliers", text = ~paste("Patient", patient_id),
-                  hovertemplate = "%{text}<br>%{x}<br>%{y:.4f}<extra></extra>")
-    config(layout(plot_style(p, gene_label(input$plot_group), gene_label(f)), showlegend = FALSE), displaylogo = FALSE)
-  })
-  relation_data <- reactive({
-    d <- chart_data()
-    d[is.finite(d[[input$plot_x]]) & is.finite(d[[input$plot_y]]), , drop = FALSE]
-  })
-  output$relation_plot <- renderPlotly({
-    d <- relation_data()
-    validate(need(nrow(d) >= 2L, "At least two patients with paired measurements are needed."))
-    p <- plot_ly(d, x = d[[input$plot_x]], y = d[[input$plot_y]], color = ~.chart_group,
-                  colors = if (input$plot_group == "er_status") unname(status_colours[sort(unique(d$.chart_group))]) else "Set2",
-                  type = "scatter", mode = "markers", marker = list(size = 7, opacity = 0.65),
-                  text = ~paste("Patient", patient_id),
-                  hovertemplate = "%{text}<br>X: %{x:.4f}<br>Y: %{y:.4f}<extra>%{fullData.name}</extra>")
-    config(plot_style(p, gene_label(input$plot_x), gene_label(input$plot_y)), displaylogo = FALSE)
-  })
-  output$correlation_note <- renderText({
-    d <- relation_data(); x <- d[[input$plot_x]]; y <- d[[input$plot_y]]
-    if (nrow(d) < 3L || sd(x) == 0 || sd(y) == 0) return("Correlation requires variable paired measurements.")
-    sprintf("Paired samples: %s · Spearman rho: %.3f", nrow(d), cor(x, y, method = "spearman"))
+  output$score_area <- renderUI({
+    if (!is.null(csv_state$result)) div(class = "batch-plot", h4("ER-positive scores by predicted class"),
+      plotlyOutput("batch_scores", height = "275px"))
   })
   output$download_template <- downloadHandler("METABRIC_15gene_example.csv",
     function(file) write.csv(examples, file, row.names = FALSE), contentType = "text/csv")
   observeEvent(input$csv_file, {
     csv_state$frame <- NULL; csv_state$result <- NULL; csv_state$error <- NULL
+    csv_state$origin <- input$csv_file$name
     tryCatch({
       if (!grepl("\\.csv$", input$csv_file$name, ignore.case = TRUE)) stop("Select a CSV file.")
       csv_state$frame <- read_prediction_csv(input$csv_file$datapath)
@@ -122,7 +80,7 @@ server <- function(input, output, session) {
   output$csv_status <- renderUI({
     if (!is.null(csv_state$error)) return(div(class = "error-state", csv_state$error))
     if (is.null(csv_state$frame)) return(div(class = "empty-state", "Upload a CSV to preview your samples."))
-    div(class = "filter-count", sprintf("%s samples · %s columns · Required genes: %s/15",
+    div(class = "filter-count", tags$strong(csv_state$origin), tags$br(), sprintf("%s samples · %s columns · Required genes: %s/15",
       nrow(csv_state$frame), ncol(csv_state$frame), length(intersect(model_info$genes, names(csv_state$frame)))))
   })
   output$upload_preview <- renderDT({
@@ -172,7 +130,10 @@ server <- function(input, output, session) {
         div(class = "prediction-class", r$predicted_class),
         div(class = "prediction-meta", div("ER-positive score", tags$strong(sprintf("%.2f%%", 100 * r$probability_positive))),
             div("Imputed measurements", tags$strong(r$n_imputed))),
-        p(class = "small-note", "Cutoff: 0.545 · Model: 1.0.0"))
+        div(class = "score-scale", role = "img", `aria-label` = sprintf("Score %.2f percent, cutoff 54.5 percent", 100 * r$probability_positive),
+          span(class = "cut-mark"), span(class = "score-mark", style = sprintf("left:%.4f%%", 100 * r$probability_positive))),
+        div(class = "score-ticks", "0%", span("Cutoff 54.5%"), "100%"),
+        p(class = "small-note", "Fixed threshold · Model 1.0.0"))
   })
   output$manual_download_ui <- renderUI({
     if (!is.null(manual_state$result)) downloadButton("download_manual", "Download this prediction", class = "btn-light")

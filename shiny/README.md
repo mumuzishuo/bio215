@@ -1,6 +1,10 @@
-# METABRIC Explorer — local Shiny app
+# METABRIC Explorer 0.2.0 — local Shiny app
 
 本地网站包含六个页面：Overview、Database、Visualise、Predict、Model、Guide。在线 shinyapps.io 部署尚未完成。
+
+## 从上一版切换
+
+如果旧版正在运行，先在 RStudio 点击 Stop。将新版 ZIP 解压到新目录，保留旧版文件。重新运行下方命令，选择新版的 `setup.R`。新版继续使用 metabricER 0.1.0。
 
 ## 在 RStudio 启动
 
@@ -34,13 +38,13 @@ shiny::runApp("shiny", launch.browser = TRUE)
 
 | 页面 | 功能 |
 | --- | --- |
-| Overview | 数据背景、1,904 名患者、693 个字段、15 基因模型、ER / cohort 图及关键评价值 |
+| Overview | 数据背景、1,904 名患者、693 个字段、受体分布、按组比较 ER、表达密度与突变频率 |
 | Database | ER、cohort、年龄、亚型、临床文本和患者 ID 筛选；字段选择；分页与排序；全量及筛选 CSV 下载 |
 | Field guide（Database 内） | 全部 693 个字段的说明、存储类型、缺失情况和模型输入身份；可搜索、筛选和导出 |
-| Visualise | 同一筛选队列的分组分布图、散点图、悬停、缩放、图表图片导出与 Spearman 相关 |
-| Predict / Upload CSV | 示例 CSV 下载、上传预览、批量预测、缺失与类型检查、结果导出 |
+| Visualise | 按筛选队列绘制小提琴图、箱线图、直方图、散点、二维密度、基因热图与突变频率对比，支持 PNG 和数值导出 |
+| Predict / Upload CSV | 一键加载示例、模板下载、上传预览、批量预测、得分直方图、结果导出 |
 | Predict / Manual entry | 15 基因手动输入、ER+ / ER− 示例、部分缺失值填补和单条结果下载 |
-| Model | 固定阈值、原测试 ROC、混淆矩阵、性能表下载及适用边界 |
+| Model | 固定阈值、测试 ROC、混淆矩阵、两种排列重要性指标、得分分布和性能表 |
 | Guide | 与实际界面一致的操作步骤、数据来源、参考研究和联系方式 |
 
 数据库表一次可显示任意最多 30 列，以便横向浏览。完整下载与筛选队列下载均包含全部 **693 列**。临床搜索与筛选均参与筛选队列导出；表格排序只影响显示顺序。
@@ -48,6 +52,18 @@ shiny::runApp("shiny", launch.browser = TRUE)
 预测输入为提供的 mRNA z-score，不能直接用 raw counts / TPM 替代，不能按每次上传的批次重新标准化。支持 10,000 行以内、20 MB 以内的逗号分隔 CSV。额外字段不参与评分；可用 sample_id 或 patient_id 保留样本标识。
 
 上传新文件或修改手动输入后会清除旧预测。个别 NA 使用已保存的训练中位数；整行缺失、缺少必需基因、重复列名和无效数值会给出错误提示。
+
+## 推荐的展示路线
+
+1. Overview 中切换 ER、PR、HER2。右侧的分组图始终展示 ER，勾选 Show % 可比较不同大小的组。首页使用完整队列，封面为 [AI 生成的细胞示意图](COVER.md)。
+2. 在 Database 取消 Positive，只保留 445 名 ER 阴性患者。进入 Visualise 后检查顶部患者数，点击 Edit filters 可返回修改。清除筛选后再对比两组。
+3. 在 Distributions 选择 GATA3 与 MAPT，切换小提琴图和直方图。Scatter 图按组着色，Density 汇总所有入选患者的二维分箱人数。Spearman 相关基于所选两项均有记录的患者计算。
+4. 在 Gene panel 比较亚型的 15 基因中位表达，右图是同一批患者的 Spearman 相关矩阵。至少需要三个患者，常数列对应的相关系数留空。下载按钮会导出一个长表 CSV，含两种矩阵。
+5. Mutations 的排名来自所选患者中各基因非零突变注释的频率。右图按各 ER 组自己的人数计算比例，空组保留缺失值。下载文件覆盖 173 个字段，频率单位为 0 到 1 的比例。
+6. Predict 中选择 Load example，再点击 Run batch prediction。10 条输入应得到 5 个 Positive 和 5 个 Negative。手填输入旁的刻度显示单个预测分数与 0.545 阈值的相对位置。
+7. Model 中按 Log loss 或 AUROC 分别排序。每个基因在原始测试集置乱 100 次，误差线是一次标准差。测试集得分按真实标签着色，预测页的得分按预测类别着色。
+
+带下载图标的图表可以单独导出双倍分辨率 PNG。图表使用本地资源，启动后无需另行加载远程图片。
 
 ## 评价与复现
 
