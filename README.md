@@ -47,6 +47,10 @@ To launch from the repository after installing the dependencies and metabricER:
 shiny::runApp("shiny", launch.browser = TRUE)
 ```
 
+The [cloud deployment guide](docs/SHINY_CLOUD_DEPLOYMENT.md) and builder prepare a
+CRAN-only website bundle using the package’s identical scoring source and model.
+Local cloud-bundle checks are recorded in [validation](validation/shiny_cloud_0.2.1.json).
+
 Online shinyapps.io deployment, public repository access and installation directly
 from GitHub remain to be verified. See the [handoff guide](docs/DEPLOYMENT_HANDOFF.md)
 and [rubric checklist](docs/REVIEW_AND_RUBRIC.md) for the remaining steps.
