@@ -1,6 +1,6 @@
 # 从现有建模成果接续 Shiny 与 R 包
 
-模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包 0.1.0 的接口、文档、维护者资料与示例已完成，Linux 本地安装和 R CMD check 已通过，用户也已在 Windows R 4.6 安装并运行示例。Shiny 本地版已完成六个页面及浏览器验收，见 [网站验证记录](SHINY_LOCAL_VALIDATION_20261214.md)。线上部署尚未完成。下文保留交接步骤供复现使用。
+模型交接与一致性验证已于 2026-12-14 通过实际 R 运行完成，详见 [验证记录](ASSET_VERIFICATION_20261214.md)。R 包 0.1.0 的接口、文档、维护者资料与示例已完成，Linux 本地安装和 R CMD check 已通过，用户也已在 Windows R 4.6 安装并运行示例。Shiny 本地版已完成六个页面及浏览器验收，见 [网站验证记录](SHINY_LOCAL_VALIDATION_20261214.md)。[线上网站](https://mumu123.shinyapps.io/metabric-explorer/)已发布。[下载与使用指南](QUICKSTART.zh-CN.md)提供当前入口。下文保留交接步骤供复现使用。
 
 ## 1. 已找回的模型与数据
 

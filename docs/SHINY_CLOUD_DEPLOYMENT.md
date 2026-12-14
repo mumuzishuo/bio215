@@ -18,7 +18,7 @@ source(file.choose())
 
 This publishes the website and the public METABRIC source table. An explicit file list excludes the deployment script, local R histories, deployment records and other unrelated files. The website is intended for public research and teaching access. The separate m6A application uses a different application name.
 
-Expected URL after successful deployment is `https://mumu123.shinyapps.io/metabric-explorer/`. This is a proposed URL until the server confirms deployment. Linux local checks and prediction parity do not establish cloud deployment success. Inspect deployment output and open the final URL to confirm startup, charts and example prediction.
+[Open METABRIC Explorer](https://mumu123.shinyapps.io/metabric-explorer/). After each update, check the live URL, database filters, charts and example predictions in a fresh browser session.
 
 If dependency resolution reports a package with an unknown source, retain that error and the package name. If building succeeds but startup fails, inspect `rsconnect::showLogs(appName = "metabric-explorer", account = "mumu123", server = "shinyapps.io")`.
 

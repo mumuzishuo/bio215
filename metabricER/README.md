@@ -6,13 +6,23 @@ title: "metabricER"
 
 `metabricER` predicts curated ER status from fifteen METABRIC mRNA z-score
 columns, using the frozen elastic net model evaluated in the BIO215 project.
-The same prediction function is intended for the Shiny app.
+[METABRIC Explorer](https://mumu123.shinyapps.io/metabric-explorer/) uses the same scoring logic.
 
 Version 0.1.0 has been installed and tested locally. `R CMD check --no-manual`
 completed with **0 errors, 0 warnings and 0 notes** on R 4.5.0 / Debian 13.
 Maintainer: Shengjie Sun <sunshengjie383@163.com>.
 
-Install from the development branch (repository access is required while private):
+## Install from a file
+
+Download [metabricER 0.1.0](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz) and keep the archive intact. In R 4.1 or later, run this command and select the downloaded file.
+
+```r
+install.packages(file.choose(), repos = NULL, type = "source")
+```
+
+## Install from GitHub
+
+Alternatively, with access to the development branch, run the following in R.
 
 
 ``` r
@@ -27,6 +37,7 @@ with repository access; local source installation has passed.
 
 
 ``` r
+library(metabricER)
 x <- example_er()
 predict_er(x)
 ```
@@ -165,5 +176,5 @@ MD5 `c619471beb87af0f9fd4e4a40058654d`. The package contains only training
 examples, a frozen prediction bundle and a prediction fixture. It does not train
 or select a model on these fixtures. See `inst/DATA_SOURCE.md` for attribution.
 
-The Shiny deployment URL will be added after the app is deployed and tested.
+[User guide](https://github.com/mumuzishuo/bio215/blob/main/docs/USER_GUIDE.md) · [Downloads](https://github.com/mumuzishuo/bio215/tree/main/downloads)
 Report issues at <https://github.com/mumuzishuo/bio215/issues>.

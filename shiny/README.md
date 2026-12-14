@@ -1,6 +1,6 @@
 # METABRIC Explorer 0.2.1 — local Shiny app
 
-本地网站包含六个页面：Overview、Database、Visualise、Predict、Model、Guide。在线 shinyapps.io 部署尚未完成。
+本地网站包含六个页面：Overview、Database、Visualise、Predict、Model、Guide。[在线使用](https://mumu123.shinyapps.io/metabric-explorer/) · [本地安装包及示例](https://github.com/mumuzishuo/bio215/tree/main/downloads) · [中文指南](https://github.com/mumuzishuo/bio215/blob/main/docs/QUICKSTART.zh-CN.md)
 
 ## 从上一版切换
 
@@ -21,12 +21,12 @@ source(file.choose())
 如果依赖已安装，也可直接运行：
 
 ```r
-shiny::runApp("解压后的/METABRIC_Explorer", launch.browser = TRUE)
+shiny::runApp("解压后的/METABRIC_Explorer_v0.2.1", launch.browser = TRUE)
 ```
 
 ## 从 GitHub 源码启动
 
-仓库的规范源数据位于 `data/METABRIC_RNA_Mutation.csv`。在仓库根目录运行：
+仓库的规范源数据位于 `data/METABRIC_RNA_Mutation.csv`。先安装 metabricER 和上述依赖，再在含有 shiny 目录的仓库根目录运行以下命令。
 
 ```r
 shiny::runApp("shiny", launch.browser = TRUE)
@@ -87,4 +87,4 @@ source("shiny/tests/test_app.R")
 
 ## 部署阶段
 
-本地运行验收后再配置 shinyapps.io。部署前需验证从 GitHub 安装的 R 包来源信息，并按作业要求确保公开访问；本地安装成功不等于平台已部署。本应用不包含账号令牌或部署凭证。
+线上版使用随应用打包的模型与评分函数。本地版依赖 metabricER。维护者更新部署时请参考 [部署文档](https://github.com/mumuzishuo/bio215/blob/codex/deployment-handoff-v1/docs/SHINY_CLOUD_DEPLOYMENT.md)，请勿上传账号凭证。
