@@ -1,136 +1,73 @@
-# METABRIC Breast Cancer ER Status Transcriptomic Classifier
+# METABRIC Explorer
 
-> **BIO215 Capstone Project — Role 1 (Machine Learning Modeling Pipeline)**  
-> Reproducible 5-stage R modeling workflow predicting Estrogen Receptor (`er_status`: Positive vs. Negative) from a compact 15-gene mRNA expression panel in the METABRIC breast cancer cohort (`n = 1,904`).
+**[Open the Shiny app](https://mumu123.shinyapps.io/metabric-explorer/)** · **[Download the R package](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz)** · [All downloads](downloads/README.md) · [User guide](docs/USER_GUIDE.md) · [中文指南](docs/QUICKSTART.zh-CN.md)
 
----
+Explore breast cancer gene expression in 1,904 METABRIC tumours and predict curated oestrogen receptor (ER) status from 15 genes. The Shiny app and the `metabricER` R package use the same fixed elastic net model.
 
-## Key Results at a Glance
+[![METABRIC Explorer 0.2.1 overview with links to the database and ER prediction](docs/images/overview.webp)](https://mumu123.shinyapps.io/metabric-explorer/)
 
-| Evaluation Tier | Metric | Value | Notes |
-| :--- | :--- | :--- | :--- |
-| **Champion Model** | Algorithm | **Elastic Net (`Top-15 + 7 FE`)** | `alpha = 0.1`, `lambda.min = 0.002676`, training OOF threshold `0.545` |
-| **Held-Out Test Set (`n = 381`)** *(Primary Final Evaluation)* | **AUROC** | **0.9942** (95% CI: `0.9868–0.9989`) | 2,000 stratified bootstrap replicates |
-| | **AUPRC (ER+ / ER−)** | **0.9984 / 0.9677** | Class prevalence baselines: `0.766` / `0.234` |
-| | **Accuracy / Balanced Acc** | **96.85% (369/381) / 97.16%** | Sens `96.6%` (`282/292`), Spec `97.8%` (`87/89`), Macro-F1 `0.9573` |
-| | **Brier Score** | **0.0224** | Well-calibrated un-weighted probabilities |
-| **Fixed-Panel Nested 5-Fold CV** *(Hyperparameter Tuning Check)* | **AUROC (±SD)** | **0.9917 ± 0.0029** | Inner 3-fold hyperparameter re-tuning after fixing full-training Top-15 (not a full-pipeline unbiased estimate; see Methodological Boundaries) |
-| **Internal Cohort-Held-Out** *(METABRIC Cohorts 1–5)* | **Strict Full-Pipeline AUROC** | **0.9884–0.9964** | 4-method gene re-selection + FE + `alpha` + OOF thr inside 4 cohorts (`12–15/15` gene overlap) |
-| **Clinical IHC Concordance** (`n = 377`) | **AUROC / Accuracy** | **0.9613 / 94.16%** | Near curated-vs-IHC ceiling (`94.69%`); `5/12` test discrepancies match IHC |
-| **Dual Exact SHAP Concordance** | **Spearman ρ** | **0.950 (`p < 1e-7`)** | Collapsed linear SHAP vs. nonlinear XGBoost TreeSHAP across the 15 genes |
+## Try it in the browser
 
----
+In the [web app](https://mumu123.shinyapps.io/metabric-explorer/), select **Predict → Upload CSV → Load example → Run batch prediction**. The first five samples should be positive and the last five negative. [Compare the ten scores](downloads/example_predictions.csv).
 
-## Repository Structure (5-Stage Mirrored Layout)
+| What would you like to do? | Where to start |
+| --- | --- |
+| Find a subgroup and export its records | **Database** lets you filter patients and export 693 clinical, expression and mutation fields. [Browse the source table](data/METABRIC_RNA_Mutation.csv) |
+| Compare expression across subtypes | **Visualise → Gene panel** shows expression medians and gene correlations for your selection. [Follow the walkthrough](docs/USER_GUIDE.md) |
+| Score a batch in R | [Download the example CSV](https://github.com/mumuzishuo/bio215/raw/main/downloads/example_input.csv) and check the [15 required columns](downloads/input_schema.csv). |
+| Run Shiny on your computer | [Download the local app 0.2.1](https://github.com/mumuzishuo/bio215/raw/main/downloads/METABRIC_Explorer_v0.2.1.zip) and follow the [setup instructions](downloads/README.md). |
 
-This GitHub repository contains **modeling assets only**: the raw dataset (`data/`), 20 modular R scripts (`scripts/`), stage-organized result tables (`outputs/<stage>/tables/`), publication figures (`outputs/<stage>/figures/`), intermediate R objects (`outputs/<stage>/rds/`), environment package versions (`table4_package_versions.csv`), and documentation.
+The public app opens without a GitHub account. Repository downloads require access while this repository is private.
 
-```text
-project/
-├── .gitignore                                 # Ignores macOS & R temporary files
-├── README.md                                  # Modeling overview & stage-by-stage artifact manifest
-├── METABRIC_ER_Model_Build_Guide.md           # Step-by-step Chinese modeling guide (20 scripts)
-├── table4_package_versions.csv                # R & CRAN package versions used for full reproducibility
-├── data/
-│   └── METABRIC_RNA_Mutation.csv              # Raw METABRIC cohort dataset (1,904 x 693)
-├── scripts/
-│   ├── 0_utils/                               # Shared config, helpers, and master runner
-│   │   ├── 00_config_and_utils.R
-│   │   └── run_all.R
-│   ├── 1_data_process/                        # Stage 1: Data audit, Table 1, 80/20 split, train DE, Fig 1
-│   │   ├── 01_load_and_audit_columns.R
-│   │   ├── 02_clinical_baseline_table1.R
-│   │   ├── 03_stratified_split_and_cv.R
-│   │   ├── 04_train_differential_expression.R
-│   │   └── 05_plot_fig1_workflow.R
-│   ├── 2_feature_selection/                   # Stage 2: 4-method consensus FS, nested panel-size curve, Fig 2
-│   │   ├── 06_consensus_feature_selection.R
-│   │   ├── 07_nested_cv_panel_size.R
-│   │   └── 08_plot_fig2_data_and_fs.R
-│   ├── 3_model_training_and_cv/               # Stage 3: Grid tuning, fixed-panel nested + dev 5x3 CV, OOF threshold
-│   │   ├── 09_hyperparameter_tuning.R
-│   │   ├── 10_nested_and_dev_cv_benchmark.R
-│   │   └── 11_imbalance_and_threshold_opt.R
-│   ├── 4_test_eval_and_robustness/            # Stage 4: Final test eval, Fig 3, ablations, cohort holdout, IHC, Fig 4
-│   │   ├── 12_final_train_and_test_eval.R
-│   │   ├── 13_plot_fig3_benchmark_and_test.R
-│   │   ├── 14_ablation_studies.R
-│   │   ├── 15_internal_cohort_heldout.R
-│   │   ├── 16_ihc_concordance_and_subgroups.R
-│   │   └── 17_plot_fig4_ablations_cohort_ihc.R
-│   └── 5_model_interpretation/                # Stage 5: Permutation importance, linear & TreeSHAP, Fig 5 & Fig 6
-│       ├── 18_permutation_and_shap.R
-│       ├── 19_plot_fig5_shap_global.R
-│       └── 20_plot_fig6_shap_dependence_cases.R
-└── outputs/                                   # Mirrored 5-stage outputs (tables/, figures/, rds/)
-    ├── 1_data_process/               {tables/, figures/, rds/}
-    ├── 2_feature_selection/          {tables/, figures/, rds/}
-    ├── 3_model_training_and_cv/      {tables/, rds/}
-    ├── 4_test_eval_and_robustness/   {tables/, figures/, rds/}
-    └── 5_model_interpretation/       {tables/, figures/, rds/}
+## Run a prediction in R
+
+Download [metabricER 0.1.0](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz). In R 4.1 or later, run the first line once and select the **unextracted** `.tar.gz` file.
+
+```r
+install.packages(file.choose(), repos = NULL, type = "source")
+library(metabricER)
+result <- predict_er(example_er(), type = "both")
+head(result, 1)
 ```
 
----
+| predicted_class | probability_positive | n_imputed |
+| --- | ---: | ---: |
+| Positive | 0.999705598 | 0 |
 
-## Stage-by-Stage Script, Table & Figure Manifest
+Use the supplied METABRIC mRNA z-score scale. Raw counts, TPM and new batch-wise standardisation change the meaning of the inputs. See the [CSV workflow and troubleshooting](docs/USER_GUIDE.md) before using your own file.
 
-### Stage 1: `1_data_process/` — Data Audit, Baseline Characteristics & Stratified Splitting
-| Script | Tracked Tables (`outputs/1_data_process/tables/`) | Tracked Figures (`outputs/1_data_process/figures/`) |
-| :--- | :--- | :--- |
-| `01_load_and_audit_columns.R` | `table_s1_column_audit.csv`<br>`table_s2_ihc_concordance_raw.csv`<br>*(Also writes `table4_package_versions.csv` at project root)* | — |
-| `02_clinical_baseline_table1.R` | `table1_clinical_baseline.csv` | — |
-| `03_stratified_split_and_cv.R` | *(Writes `outputs/1_data_process/rds/03_split_and_folds.rds`)* | — |
-| `04_train_differential_expression.R` | `table_train_de_genes.csv` | — |
-| `05_plot_fig1_workflow.R` | — | `fig1_workflow_diagram.{png,pdf}` |
+## Explore the 15-gene panel
 
-### Stage 2: `2_feature_selection/` — 4-Method Consensus Selection & Nested Panel-Size Selection
-| Script | Tracked Tables (`outputs/2_feature_selection/tables/`) | Tracked Figures (`outputs/2_feature_selection/figures/`) |
-| :--- | :--- | :--- |
-| `06_consensus_feature_selection.R` | `table_feature_selection_consensus.csv` | — |
-| `07_nested_cv_panel_size.R` | `table_nested_cv_panel_size.csv`<br>`table_nested_cv_panel_size_raw.csv` | — |
-| `08_plot_fig2_data_and_fs.R` | — | `fig2_data_and_feature_selection.{png,pdf}` *(Cohort distribution, DE volcano, 4-method rank heatmap, nested CV panel-size curve)* |
+The left heatmap compares median expression across molecular subtypes. The right shows Spearman correlations between genes in the same selection. For example, GATA3 and MAPT have a correlation of **0.615** across the full cohort. Change the filters in **Database** to explore how that association varies.
 
-### Stage 3: `3_model_training_and_cv/` — Tuning, Training-Set CV Benchmarks & Threshold Selection
-| Script | Tracked Tables (`outputs/3_model_training_and_cv/tables/`) | Tracked Figures |
-| :--- | :--- | :--- |
-| `09_hyperparameter_tuning.R` | `tune_glmnet.csv`, `tune_ranger.csv`, `tune_xgboost.csv`, `tune_svm.csv`, `tune_mlp.csv` | — |
-| `10_nested_and_dev_cv_benchmark.R` | `table_nested_cv_model_benchmark.csv`<br>`table_nested_cv_model_benchmark_raw.csv`<br>`table_cv_benchmark_summary.csv`<br>`table_cv_benchmark_raw15_folds.csv` | — |
-| `11_imbalance_and_threshold_opt.R` | `table_cv_imbalance_comparison.csv`<br>`table_oof_threshold_optimization.csv` | — |
+[![Gene panel in Shiny showing subtype medians and a 15 by 15 correlation matrix](docs/images/gene-panel.webp)](https://mumu123.shinyapps.io/metabric-explorer/)
 
-### Stage 4: `4_test_eval_and_robustness/` — Locked Test Set, Exploratory Ablations, Cohort Holdout & Clinical IHC
-| Script | Tracked Tables (`outputs/4_test_eval_and_robustness/tables/`) | Tracked Figures (`outputs/4_test_eval_and_robustness/figures/`) |
-| :--- | :--- | :--- |
-| `12_final_train_and_test_eval.R` | `table3_test_evaluation_all_models.csv`<br>`table_champion_enet_coefficients.csv` | — |
-| `13_plot_fig3_benchmark_and_test.R` | — | `fig3_model_benchmark_evaluation.{png,pdf}` *(Dev/fixed-panel nested CV, test ROC, ER+/ER− PRC, confusion matrix, calibration)* |
-| `14_ablation_studies.R` | `table_ablation_study.csv` | — |
-| `15_internal_cohort_heldout.R` | `table_loco_cohort_validation.csv` | — |
-| `16_ihc_concordance_and_subgroups.R` | `test_set_predictions_detailed.csv`<br>`table_s3_misclassified_test_cases.csv`<br>`table_subgroup_test_performance.csv` | — |
-| `17_plot_fig4_ablations_cohort_ihc.R` | — | `fig4_ablations_loco_subgroups.{png,pdf}` *(Exploratory ablations, internal cohort-held-out, clinical subgroups, IHC concordance)* |
+## How well did the model perform?
 
-### Stage 5: `5_model_interpretation/` — Permutation Importance & Dual Exact SHAP
-| Script | Tracked Tables (`outputs/5_model_interpretation/tables/`) | Tracked Figures (`outputs/5_model_interpretation/figures/`) |
-| :--- | :--- | :--- |
-| `18_permutation_and_shap.R` | `table2_top15_gene_annotations.csv`<br>`table_permutation_importance_raw15.csv`<br>`table_shap_champion_22features.csv`<br>`table_shap_xgboost_raw15.csv`<br>`table_shap_case_studies.csv` | — |
-| `19_plot_fig5_shap_global.R` | — | `fig5_shap_global_and_concordance.{png,pdf}` *(Permutation importance, linear SHAP & TreeSHAP beeswarms, cross-model concordance)* |
-| `20_plot_fig6_shap_dependence_cases.R` | — | `fig6_shap_dependence_and_cases.{png,pdf}` *(4 TreeSHAP dependence curves & 4 individual linear SHAP waterfall cases)* |
+The team used 1,523 patients for development and reserved 381 for testing. The model combines 15 gene measurements with seven derived features. It predicts ER-positive when the score is **at least 0.545**, a threshold selected using training predictions.
 
----
+![Held-out ER scores and confusion matrix. 282 true positives, 10 false negatives, 2 false positives and 87 true negatives.](docs/images/test-results.png)
 
-## Reproducing the Pipeline
+| AUROC (95% bootstrap CI) | Accuracy | Sensitivity | Specificity |
+| --- | --- | --- | --- |
+| 0.9942 (0.9868–0.9989) | 369/381 · 96.85% | 282/292 · 96.58% | 87/89 · 97.75% |
 
-```bash
-Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
-```
-*(Total runtime: ~7–8 minutes on Apple Silicon. Intermediate `outputs/*/rds/` objects are also archived in this repository so individual downstream analysis or plotting scripts can be re-run directly without retraining. Absolute paths are intentionally preserved during modeling and will be unified to relative repository paths during final group integration.)*
+Of the 12 errors, ten were ER-positive tumours classified as negative. These results measure agreement with curated ER labels **within METABRIC**. The source expression values were standardised across the cohort. External clinical performance and individual risk calibration remain unverified. For research and teaching only.
 
----
+[Patient-level predictions](outputs/4_test_eval_and_robustness/tables/test_set_predictions_detailed.csv) · [Model comparison](outputs/4_test_eval_and_robustness/figures/fig3_model_benchmark_evaluation.pdf) · [Gene attribution](outputs/5_model_interpretation/figures/fig5_shap_global_and_concordance.pdf)
 
-## Methodological Boundaries & Quality Safeguards
+## Code and documentation
 
-1. **Supervised Anti-Leakage & Pre-Standardization Disclosure**: All supervised/label-dependent steps (differential expression, 4-method consensus selection, FE module direction fitting, hyperparameter search, OOF threshold selection) are strictly confined to the 80% training split (`n = 1,523`) or inner training folds. As an explicit data limitation, the 489 mRNA columns in Kaggle/cBioPortal `METABRIC_RNA_Mutation.csv` are upstream cohort-wide z-scores (`mean = 0.0000`, `SD = 1.0003`); anti-leakage guarantees apply strictly to supervised/label-related steps.
-2. **Scope of Training-Set CV Benchmarks & OOF Threshold Selection**:
-   * **Panel-size nested CV (`07`)**: Re-ranks all 489 genes strictly inside each outer 4/5 training fold to justify `K = 15`.
-   * **Fixed-panel nested 5-fold CV (`10`, Part A)**: Re-tunes model hyperparameters via inner 3-fold CV inside each outer fold (avoiding `Rep1` tuning-fold reuse), **after fixing the full-training-set Top-15 panel from `06`**. Because outer validation samples participated in `06` gene selection, these numbers evaluate hyperparameter tuning conditional on the fixed Top-15 panel rather than providing an unbiased estimate of the full gene-selection-to-modeling pipeline.
-   * **Development 5×3 CV (`10`, Part B) & OOF threshold (`11`)**: `09` tunes hyperparameters on `Rep1`, `10` Part B includes `Rep1` in the 5×3 CV summary, and `11` selects threshold `0.545` (Max Macro-F1) from those same OOF predictions. Therefore, `0.545` is a training-set development choice, and its in-training OOF metrics (e.g., OOF Macro-F1) are **not** independent threshold performance estimates. The **locked 20% independent test set (`n = 381`)** remains the primary final evaluation benchmark for both model discrimination and the locked `0.545` cutoff.
-3. **Exploratory Post-Hoc Ablations**: Script `14` evaluates 10 ablation variants on the test set without altering champion selection and reports both nominal and multiplicity-adjusted (**BH-FDR** and **Holm-Bonferroni**) DeLong p-values; post-hoc differences are interpreted as exploratory signals.
-4. **Internal Cohort-Held-Out Robustness**: Script `15` evaluates METABRIC internal cohorts 1–5 by re-running the full 4-method selection + FE + `alpha` tuning + OOF threshold pipeline inside the 4 non-held-out cohorts (alongside an optimistic fixed-panel reference). This is framed strictly as **internal cohort-held-out robustness**, not independent external hospital validation.
+| Module | Source | Documentation |
+| --- | --- | --- |
+| Machine learning | [20 analysis scripts](scripts/) · [Archived results](outputs/) | [Methods and limitations](docs/MODELLING.md) · [中文建模指南](METABRIC_ER_Model_Build_Guide.md) |
+| Shiny 0.2.1 | [Application source](https://github.com/mumuzishuo/bio215/tree/codex/deployment-handoff-v1/shiny) | [User guide](docs/USER_GUIDE.md) · [Cloud deployment](https://github.com/mumuzishuo/bio215/blob/codex/deployment-handoff-v1/docs/SHINY_CLOUD_DEPLOYMENT.md) |
+| metabricER 0.1.0 | [R package source](https://github.com/mumuzishuo/bio215/tree/codex/deployment-handoff-v1/metabricER) | [Function examples](https://github.com/mumuzishuo/bio215/blob/codex/deployment-handoff-v1/metabricER/README.md) · [Downloads and checksums](downloads/README.md) |
+
+The Shiny and R source links point to the development branch. The download files are versioned copies on `main`.
+
+## Data and credits
+
+BIO215 Capstone Project · Package maintainer [Shengjie Sun](mailto:sunshengjie383@163.com) · [Report an issue](https://github.com/mumuzishuo/bio215/issues)
+
+Raghad Alharbi, [Breast Cancer Gene Expression Profiles (METABRIC), Zenodo v1](https://doi.org/10.5281/zenodo.4768794), CC BY 4.0. Original studies by [Curtis et al. (2012)](https://doi.org/10.1038/nature10983) and [Pereira et al. (2016)](https://doi.org/10.1038/ncomms11479). The Shiny and R package code carry their own MIT licences. The [cover illustration](https://github.com/mumuzishuo/bio215/blob/codex/deployment-handoff-v1/shiny/COVER.md) is decorative.
