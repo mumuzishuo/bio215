@@ -60,6 +60,10 @@ pkgdown::build_site(install = FALSE, new_process = FALSE, preview = FALSE)
 
 Open `metabricER/docs/index.html` from the checkout. The static manual has its own ZIP download and does not depend on a Pages deployment.
 
+### Training script portability
+
+The master preflight and scripts 01–04 ran in a separate checkout path containing spaces, with the working directory outside that checkout. The independent run recovered the same 1,523 development indices, 381 test indices and all archived cross-validation folds. Standalone data auditing records missing downstream packages without inventing version information. Full training still requires the dependencies listed in the version table.
+
 ## Statistical verification
 
 Run `Rscript scripts/7_validation/recompute_pr_intervals.R` from the root with `precrec` 0.14.4. It reads the frozen stage-4 predictions. Both the original scores and 2,000 class-stratified bootstrap replicates per model use `precrec::evalmod` with the same interpolation and tie handling. The seed is 2026. The lower and upper endpoints are the 2.5th and 97.5th percentiles. Three elastic-net cutoffs share the same underlying score vector.

@@ -7,7 +7,10 @@
 
 script_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 root <- if (length(script_arg)) {
-  dirname(dirname(dirname(normalizePath(sub("^--file=", "", script_arg[[1L]]), mustWork = TRUE))))
+  # Rscript on Unix may escape spaces in --file as ~+~.
+  from_cli <- sub("^--file=", "", script_arg[[1L]])
+  if (!file.exists(from_cli)) from_cli <- gsub("~+~", " ", from_cli, fixed = TRUE)
+  dirname(dirname(dirname(normalizePath(from_cli, mustWork = TRUE))))
 } else normalizePath(Sys.getenv("BIO215_ROOT", "."), mustWork = TRUE)
 script_root <- file.path(root, "scripts")
 scripts <- c(
@@ -60,7 +63,7 @@ if (mode == "--check") {
   cat("======================================================================\n")
   cat("  BIO215 METABRIC ER Status 5-Stage Modular Pipeline (20 Scripts)\n")
   cat("======================================================================\n")
-  
+
   for (sc in scripts) {
     cat(sprintf("\n>>> Running %s ...\n", sc))
     t0 <- proc.time()
@@ -71,7 +74,7 @@ if (mode == "--check") {
     }
     cat(sprintf("<<< Completed %s in %.1fs\n", sc, elapsed))
   }
-  
+
   cat("\n======================================================================\n")
   cat(sprintf("  ALL 20 MODULAR SCRIPTS COMPLETED SUCCESSFULLY in %.1fs!\n",
               (proc.time() - t0_all)["elapsed"]))
