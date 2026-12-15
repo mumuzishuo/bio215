@@ -13,7 +13,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(tibble)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[01] Loading METABRIC_RNA_Mutation.csv...\n")
 raw_df <- fread(DATA_PATH, data.table = FALSE, check.names = FALSE)
@@ -138,11 +138,22 @@ pkg_roles <- c(
   pROC = "ROC curves, AUC & DeLong tests", precrec = "PRC curves & exact AUPRC",
   shapviz = "SHAP beeswarm, dependence & waterfall plots"
 )
+# Standalone data auditing should not require downstream modelling packages.
+available <- installed.packages()
+pkg_version <- function(p) {
+  if (!p %in% rownames(available)) return(NA_character_)
+  as.character(packageVersion(p))
+}
+pkg_source <- function(p) {
+  if (!p %in% rownames(available)) return("Not installed")
+  repo <- packageDescription(p, fields = "Repository")
+  if (is.na(repo)) "Installed locally" else repo
+}
 table4 <- bind_rows(
   tibble(Package = "R (base runtime)", Version = paste(R.version$major, R.version$minor, sep = "."),
          Source = R.version$platform, Role = "Core statistical computing environment"),
-  tibble(Package = used_pkgs, Version = vapply(used_pkgs, function(p) as.character(packageVersion(p)), character(1)),
-         Source = "CRAN binary", Role = unname(pkg_roles[used_pkgs]))
+  tibble(Package = used_pkgs, Version = vapply(used_pkgs, pkg_version, character(1)),
+         Source = vapply(used_pkgs, pkg_source, character(1)), Role = unname(pkg_roles[used_pkgs]))
 )
 fwrite(table4, file.path(WORK_DIR, "table4_package_versions.csv"))
 

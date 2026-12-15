@@ -1,0 +1,41 @@
+---
+title: "What the held-out predictions tell us"
+output: rmarkdown::html_document
+---
+
+The target is the curated ER label in the supplied METABRIC table. The team selected a 15-gene panel and seven derived features in the development data. The elastic net maps the resulting 22 features to one score. The cutoff of 0.545 was selected from out-of-fold predictions in 1,523 development patients.
+
+## Verify the exported classifier
+
+The package contains 381 held-out profiles and their saved model outputs. This check compares two implementations. It does not estimate accuracy against observed labels.
+
+```{r}
+library(metabricER)
+read_fixture <- function(name) {
+  path <- system.file("extdata", name, package = "metabricER", mustWork = TRUE)
+  read.csv(path, check.names = FALSE)
+}
+x <- read_fixture("parity_input.csv")
+ref <- read_fixture("parity_expected.csv")
+pred <- predict_er(x, type = "both")
+stopifnot(nrow(x) == 381L,
+          identical(pred$predicted_class, ref$predicted_class),
+          max(abs(pred$probability_positive - ref$probability_positive)) < 1e-12)
+table(pred$predicted_class)
+```
+
+## Compare predictions with observed labels
+
+Among 292 curated positives, 282 were called positive. Of 89 curated negatives, 87 were called negative. The resulting sensitivity was 96.58% and specificity was 97.75%. Overall accuracy was 369/381 (96.85%). Ranking performance was high across thresholds, with an AUROC of 0.9942 (95% bootstrap interval 0.9868–0.9989).
+
+![Scores and observed versus predicted classes for 381 held-out tumours](test-results.png)
+
+The negative class accounts for 89/381 cases. Its precision–recall area of 0.9677 can be compared with the prevalence baseline of 0.2336. For the positive class these values are 0.9984 and 0.7664.
+
+## Interpret within scope
+
+- Permuting GATA3 increased average test log loss by 0.0937 over 100 permutations. The change measures how much the model relies on this input. It cannot identify a causal effect.
+- The held-out split comes from the same collection and uses expression values standardised upstream across the cohort. Comparisons with IHC in these patients cannot substitute for testing an independent cohort.
+- A Brier score of 0.0224 measures squared prediction error. The package does not calibrate scores for individuals or establish clinical use.
+
+[Methods and supporting figures](https://github.com/mumuzishuo/bio215/blob/main/docs/MODELLING.md) · [Patient-level predictions](https://github.com/mumuzishuo/bio215/blob/main/outputs/4_test_eval_and_robustness/tables/test_set_predictions_detailed.csv)

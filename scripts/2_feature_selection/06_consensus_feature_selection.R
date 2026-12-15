@@ -14,7 +14,7 @@ suppressPackageStartupMessages({
   library(xgboost)
   library(Boruta)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[06] Running 4-method consensus feature selection across 15 CV resamples...\n")
 d1 <- readRDS(file.path(OUT_S1_RDS, "01_clean_data.rds"))

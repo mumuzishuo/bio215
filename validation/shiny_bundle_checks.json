@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "launch": "source(setup.R) in self-contained app directory",
+  "samples": 10,
+  "positive": 5,
+  "negative": 5,
+  "javascript_errors": [],
+  "http_failures": []
+}

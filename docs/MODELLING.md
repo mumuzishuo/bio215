@@ -43,9 +43,9 @@ mean(call == test$er_status)
 
 ## Rerun the analysis
 
-The archived scripts use the original author's absolute paths. Work in a fresh copy so the archived outputs remain available for comparison. Before running the [master script](../scripts/0_utils/run_all.R), install the analysis dependencies from the [version record](../table4_package_versions.csv). In the [shared configuration](../scripts/0_utils/00_config_and_utils.R), point both `PROJ_DIR` and `WORK_DIR` at the repository root for this checkout. Set `script_root` in the runner to the local scripts directory and adapt absolute `source()` calls in the numbered scripts. Check paths before launching the 20 scripts in sequence.
+From the repository root, run `Rscript scripts/0_utils/run_all.R --check` to verify paths and parse all 20 scripts. Review the list of missing training packages and the [version record](../table4_package_versions.csv). This check does not fit models or establish that every dependency is installed.
 
-The [archive](../outputs/) includes intermediate RDS objects. Check the corresponding stage below before rerunning individual scripts. Model training and the end-to-end runner were outside this documentation check.
+Run `Rscript scripts/0_utils/run_all.R --run` only in a **separate working copy** with the analysis dependencies installed. It writes to `outputs/` and updates the version table. To run a single stage, use the repository root as the working directory, or set `BIO215_ROOT` to the absolute checkout path. Preserve the [archived results](../outputs/) for comparison. The [software validation guide](VALIDATION.md) uses the saved model without retraining.
 
 ## Stage-by-Stage Script, Table & Figure Manifest
 
@@ -101,7 +101,7 @@ The [archive](../outputs/) includes intermediate RDS objects. Check the correspo
 3. **Exploratory Post-Hoc Ablations**: Script `14` evaluates 10 ablation variants on the test set without altering champion selection and reports both nominal and multiplicity-adjusted (**BH-FDR** and **Holm-Bonferroni**) DeLong p-values; post-hoc differences are interpreted as exploratory signals.
 4. **Internal Cohort-Held-Out Robustness**: Script `15` evaluates METABRIC internal cohorts 1–5 by re-running the full 4-method selection + FE + `alpha` tuning + OOF threshold pipeline inside the 4 non-held-out cohorts (alongside an optimistic fixed-panel reference). This is framed strictly as **internal cohort-held-out robustness**, not independent external hospital validation.
 5. **Attribution Scope**: Script `18` computes exact additive log-odds contributions in the 22-feature representation, using the training feature means as background. The SHAP interpretation uses an interventional, marginal-background convention; additivity alone does not establish conditional SHAP for correlated genes. The 15-gene comparison redistributes linear engineered components, while the `ar * erbb2` interaction and panel standard deviation remain separate. These are model explanations and do not establish a biological mechanism.
-6. **PR-AUC Interval Definition**: Point estimates use `precrec::evalmod()`; the current bootstrap helper uses a different, custom trapezoidal PR implementation. Align these estimators and their treatment of ties before final reporting. Published intervals have not been recomputed in this review.
+6. **PR-AUC intervals.** For reporting use the [recomputed intervals](../validation/pr_intervals.csv) with the same precrec 0.14.4 interpolation for points and bootstrap replicates. The original stage-4 table retains historical intervals for provenance. See [verification details](VALIDATION.md).
 
 ## Dataset Source
 

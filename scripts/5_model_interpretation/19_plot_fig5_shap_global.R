@@ -11,7 +11,7 @@ suppressPackageStartupMessages({
   library(ggrepel)
   library(shapviz)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[19] Generating Figure 5 (Permutation Importance, Dual SHAP & Concordance)...\n")
 d12 <- readRDS(file.path(OUT_S4_RDS, "12_final_models_eval.rds"))

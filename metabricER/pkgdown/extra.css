@@ -1,0 +1,18 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.navbar { box-shadow: 0 1px 0 #d8e6ea; background: #fff !important; }
+.navbar-brand { font-weight: 740; color: #006f6b !important; letter-spacing: -.035em; }
+.page-header { padding-top: 1.6rem; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.032em; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem,3.6vw,2.85rem); }
+h2 { font-size: clamp(1.38rem,2vw,1.68rem); margin-top: 2.25rem; }
+main a { text-underline-offset: 3px; }
+main img { max-width: 100%; height: auto; border-radius: .7rem; }
+main blockquote { padding: 1rem 1.25rem; background: #edf8f7; border-left: 4px solid #00827a; }
+main blockquote p:last-child { margin-bottom: 0; }
+pre { border: 1px solid #dce7ea; font-size: .91rem; }
+table { font-variant-numeric: tabular-nums; }
+@media(max-width: 767px) { main table { display:block; overflow-x:auto; } main { min-width:0; } }
+.template-home main .page-header { background: #0a3646; padding: 1.55rem 1.8rem; margin-top: 1.5rem; border-radius: .85rem; border-left: 7px solid #29c7b6; }
+.template-home main .page-header h1 { color: #fff; margin: 0; }
+.template-home main .page-header h1:before { display: block; content: 'BREAST CANCER  /  TRANSCRIPTOMICS'; font: 700 .78rem system-ui; color: #84e9db; letter-spacing: .10em; margin-bottom: .6rem; }
+@media(max-width: 575px) { pre code { white-space: pre-wrap; overflow-wrap: anywhere; } .template-home main .page-header { padding: 1.2rem; } }

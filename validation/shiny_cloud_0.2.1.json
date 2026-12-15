@@ -1,0 +1,23 @@
+{
+  "platform": "Linux R 4.5.0 and Chromium",
+  "cloud_deployed": false,
+  "model_parity": "381 archived predictions, column ordering, batch invariance, median imputation and invalid input checks passed without loading metabricER",
+  "browser": {
+    "status": "PASS",
+    "launch": "shiny::runApp with no installed metabricER",
+    "samples": 10,
+    "positive": 5,
+    "negative": 5,
+    "javascript_errors": [],
+    "http_failures": []
+  },
+  "source": {
+    "model_id": "metabric-er-enet-1.0.0",
+    "package_version": "0.1.0",
+    "source_sha256": "cb738127079d4223c74280abdf7982142b15cffd6812a14429afa0c76ce30043",
+    "resource_locator_change": "Use bundled model directory instead of installed package extdata",
+    "prediction_code": "Copied from metabricER/R/predict_er.R, otherwise unchanged",
+    "model_sha256": "5fb7d7fb262f5c02483e52f7d6aff4be0a2f7d5311df5144cd961ae019b41fdb"
+  },
+  "archive_sha256": "1e8d0759a90c383a632ec985d070e1f501390fefe205b33912a9d7037264b570"
+}

@@ -1,6 +1,6 @@
 # METABRIC 乳腺癌 ER 状态转录组预测模型
 
-> **保存路径**：`/Users/xuran/XJTLU/BIO215/215_project/project/`（本目录按 5 大建模阶段镜像拆分 `scripts/` 与 `outputs/`，仅含纯建模代码、表格、图表与软件环境清单，适合直接上传 GitHub；未覆盖原 `pre/`、`scripts/` 与 `outputs/`）  
+> 项目根目录包含 data、scripts、outputs、shiny 和 metabricER。以下说明以仓库根目录作为工作目录。
 > **数据集**：`METABRIC_RNA_Mutation.csv`（1,904 名乳腺癌患者 × 693 列；Pereira et al., *Nature Communications*, 2016；Curtis et al., *Nature*, 2012）  
 > **最终冠军模型**：正则化逻辑回归 **Elastic Net（Top-15 基因 + 7 项生物学工程特征，`alpha = 0.1`，`lambda.min = 0.002676`，训练集开发期 OOF 阈值 `0.545`）**  
 > **独立测试集表现（主要最终评估依据，`n = 381`）**：**AUROC = 0.9942（95% CI: 0.9868–0.9989）**｜**AUPRC(ER+) = 0.9984**｜**AUPRC(ER−) = 0.9677**｜**Accuracy = 96.85%（369/381）**｜**Balanced Accuracy = 97.16%**｜**Brier = 0.0224**
@@ -116,7 +116,7 @@
    | 6 | Random Forest (Raw 15) | `0.9900 ± 0.0036` | `0.0306` | `0.1136` | `96.1%` | `0.946` |
    | 7 | GATA3-only GLM | `0.9728 ± 0.0065` | `0.0478` | `0.1701` | `93.6%` | `0.908` |
 
-   * **Part B — 开发集 5×3 重复 CV 基准**（`table_cv_benchmark_summary.csv`，固定 `09` 在 `Rep1` 选出的超参，因此与调参折重叠，仅作开发阶段横向比较）：`Elastic Net (Top-15 + FE)` 同样居首（AUROC `0.9914 ± 0.0039`，AUPRC `0.9974`，Brier `0.0258`，LogLoss `0.0967`），且与 Part A 嵌套超参评估一致，说明超参调优阶段未出现过拟合。
+   * **Part B — 开发集 5×3 重复 CV 基准**（`table_cv_benchmark_summary.csv`，固定 `09` 在 `Rep1` 选出的超参，因此与调参折重叠，仅作开发阶段横向比较）：`Elastic Net (Top-15 + FE)` 同样居首（AUROC `0.9914 ± 0.0039`，AUPRC `0.9974`，Brier `0.0258`，LogLoss `0.0967`），与 Part A 的结果接近。两者均受固定全训练集 panel 的条件限制，数值接近不足以证明不存在过拟合；泛化表现以锁定测试集评估为主要依据。
 
 #### `11_imbalance_and_threshold_opt.R`
 * 类别加权与折内过采样均未提升 AUROC（均 `0.991`）但恶化校准（Brier `0.0258 → 0.0301 / 0.0300`，见 `table_cv_imbalance_comparison.csv`）。因此保留无加权概率输出，在 `10` Part B 的训练集 OOF 概率上扫描阈值，选定 **Max Macro-F1 阈值 `0.545`**（`table_oof_threshold_optimization.csv`：训练集 OOF 上 Spec `0.941`、Macro-F1 `0.957`）。
@@ -169,17 +169,17 @@
 
 #### `16_ihc_concordance_and_subgroups.R` & `17_plot_fig4_ablations_cohort_ihc.R`
 * `16` 输出逐样本预测明细（`test_set_predictions_detailed.csv`）、12 例误判表（`table_s3_misclassified_test_cases.csv`）及 6 维度亚组表（`table_subgroup_test_performance.csv`）。
-* 相对从未参与训练的临床病理 IHC（`n = 377`），模型 **AUROC = `0.9613`**、**Acc = `94.16%`**（接近 curated `er_status` 与 IHC 一致率上限 `94.69%`）；**LumA（129/129）、LumB（101/101）、Grade 1（32/32）全部 100% 准确**；全部 12 例误判位于非管腔亚型，其中 **5/12（41.7%，含 2/2 假阳性 `#4354`, `#5577`）实际与独立临床 IHC 一致**。
+* 相对未作为输入或目标参与拟合的临床病理 IHC（`n = 377`），模型 **AUROC = `0.9613`**、**Acc = `94.16%`**。同一批患者中 curated `er_status` 与 IHC 的一致率为 **`94.69%`**，这是描述性参照，不能当作模型的理论性能上限；IHC 也不是独立患者队列的外部验证。**LumA（129/129）、LumB（101/101）、Grade 1（32/32）在本测试样本中均达到 100% 准确率**；全部 12 例误判位于非管腔亚型，其中 **5/12（41.7%，含 2/2 假阳性 `#4354`, `#5577`）与 IHC 标签一致**。
 * `17` 输出 **Figure 4**（`outputs/4_test_eval_and_robustness/figures/fig4_ablations_loco_subgroups.{png,pdf}`），包含 4 个子图：`(A)` 探索性事后消融、`(B)` METABRIC 内部留一队列稳健性、`(C)` 6 维度临床亚组准确率、`(D)` 独立临床 IHC 概率分布一致性。
 
 ---
 
-### Stage 5：`5_model_interpretation/` — 排列重要性与双重精确 SHAP（脚本 `18`–`20`）
+### Stage 5：`5_model_interpretation/` — 排列重要性与模型归因（脚本 `18`–`20`）
 
 * **`18_permutation_and_shap.R`** 输出 5 张解释性表格（`outputs/5_model_interpretation/tables/`）：`table2_top15_gene_annotations.csv`、`table_permutation_importance_raw15.csv`、`table_shap_champion_22features.csv`、`table_shap_xgboost_raw15.csv`、`table_shap_case_studies.csv`。
-  * 端到端测试集排列重要性（`B = 100`）前 6 位：`GATA3 (+0.0937)`、`IGF1R (+0.0520)`、`MAPT (+0.0392)`、`BCL2 (+0.0224)`、**`AR (+0.0078)`**、**`ERBB2 (+0.0065)`**。
-  * 冠军精确闭式线性 SHAP（$\phi_j(x) = \beta_j(x_j - \mu_j)$，加和误差 `5.33e-15`）折叠回 15 基因后，与非线性 XGBoost 原生 TreeSHAP 的 **Spearman ρ = `0.950（p < 1e-7）`**。
-  * **`fe_apocrine_interact = ar × erbb2`**（`beta = -0.338, OR = 0.713`）精准刻画 **ER−/AR+/HER2+ 分子大汗腺亚型**。
+  * 端到端测试集排列重要性（`B = 100`）按 **平均 ΔLogLoss** 排序的前 6 位：`GATA3 (+0.0937)`、`IGF1R (+0.0520)`、`MAPT (+0.0392)`、`BCL2 (+0.0224)`、**`AR (+0.0078)`**、**`ERBB2 (+0.0065)`**。这些数值不是 AUROC 降幅；例如 `GATA3` 的平均 ΔAUROC 为 `0.01576`。
+  * 冠军模型在 **22 个输入特征空间、log-odds 尺度**上的加性贡献为 $\phi_j(x) = \beta_j(x_j - \mu_j)$（原运行记录加和误差 `5.33e-15`）。将其称为 SHAP 时，需明确使用训练集边际背景的 interventional 解释约定，不能凭加和恒等式声称得到相关基因的 conditional SHAP。当前将线性工程项重新分配到 15 个基因，而 `ar × erbb2` 与 panel SD 两项仍单独保留；15 基因部分与 XGBoost TreeSHAP 的全局排序相关为 **Spearman ρ = `0.950（p < 1e-7）`**，不等于两种完整原始基因 SHAP 的严格一致性。
+  * **`fe_apocrine_interact = ar × erbb2`**（`beta = -0.338`）对当前模型的 ER+ log-odds 有负向贡献，提供与 ER−/AR/HER2 相关生物学解释相容的线索。输入为中心化 z-score，乘积较大也可能来自两个负值；该系数本身不能确定 ER−/AR+/HER2+ 亚型或证实机制。`exp(beta) = 0.713` 是工程乘积项单位变化的系数变换，不宜解释为单独改变某一基因的因果效应。
 * **`19_plot_fig5_shap_global.R`** 输出 **Figure 5**（`outputs/5_model_interpretation/figures/fig5_shap_global_and_concordance.{png,pdf}`），包含 4 个子图：`(A)` 端到端测试集排列重要性、`(B)` 冠军精确线性 SHAP 蜂群图（Top 16/22）、`(C)` XGBoost 原生 TreeSHAP 蜂群图（Raw 15）、`(D)` 线性折叠 SHAP vs TreeSHAP 跨模型一致性散点图。
 * **`20_plot_fig6_shap_dependence_cases.R`** 输出 **Figure 6**（`outputs/5_model_interpretation/figures/fig6_shap_dependence_and_cases.{png,pdf}`），包含 8 个子图：`(A)–(D)` 4 张非线性 XGBoost TreeSHAP 依赖曲线（`GATA3×IGF1R`、`AR×ERBB2`、`ERBB2×AR`、`MAPT×CDK6`）+ `(E)–(H)` 4 例冠军线性 SHAP 局部瀑布图（TP `#5287` [LumA]、TN `#5529` [Basal]、FP `#4354` [Her2, IHC+]、FN `#4694` [Basal]）。
 
@@ -188,6 +188,11 @@
 ## 3. 复现方式
 
 ```bash
-# 一键复现全部 5 阶段 20 个模块化脚本（输出自动归档到 project/outputs/，并在根目录写入 table4_package_versions.csv）
-Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
+# 默认只检查路径与语法，并列出缺失依赖
+Rscript scripts/0_utils/run_all.R --check
+
+# 仅在单独副本中重跑，运行会重写 outputs 和版本表
+Rscript scripts/0_utils/run_all.R --run
 ```
+
+报告中的 PR-AUC 置信区间请引用[重算结果](validation/pr_intervals.csv)。使用相同的 precrec 0.14.4 方法计算点估计和 2,000 次分层重采样，历史表保留用于追溯。详见[复核说明](docs/VALIDATION.md)。

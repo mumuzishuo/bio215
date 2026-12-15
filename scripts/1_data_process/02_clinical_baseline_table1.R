@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(tibble)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[02] Generating Table 1 (Clinical Baseline Summary)...\n")
 d1 <- readRDS(file.path(OUT_S1_RDS, "01_clean_data.rds"))

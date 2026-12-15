@@ -1,0 +1,55 @@
+{
+  "version": "0.2.0",
+  "platform": "Linux, R 4.5.0",
+  "backend": [
+    "PASS: complete data and 693-field dictionary; cohort/search filters; full/filtered CSV identity;",
+    "PASS: reactive plots, manual scoring, saved-median imputation and stale-result clearing;",
+    "PASS: 381 uploaded predictions match the R package; invalid uploads clear previous results.",
+    "PASS: subgroup medians, ranks, missing groups, 173 mutation fields, built-in example and new plots."
+  ],
+  "browser": {
+    "checks": [
+      "Desktop overview and real cohort charts rendered",
+      "Exported receptor and composition PNGs",
+      "Cover, receptor switch and normalised age bars",
+      "Five-cohort comparison and return to ER groups",
+      "Violin, box, histogram, scatter and binned density",
+      "Standalone high-resolution heatmap PNG download",
+      "15-gene heatmaps and matrix export with 105 medians and 225 correlations",
+      "Mutation charts and export reproduce PIK3CA count and 173-gene scope",
+      "Database opened with all 1,904 patients",
+      "ER-negative filter yields 445 patients",
+      "Filtered CSV contains matching patients and all 693 fields",
+      "Full CSV download is byte-identical to the verified source",
+      "All 693 field descriptions are available and downloadable",
+      "ER-negative only selection leaves ER-positive mutation rates undefined and redraws paired plots",
+      "Built-in example and score histogram reproduce five of each class",
+      "Browser CSV upload/download reproduces all 381 package predictions",
+      "Invalid upload reports the missing gene and clears old results",
+      "Manual ER-negative example is scored correctly",
+      "Manual input changes clear stale results; NA imputation and download work",
+      "Test score axis and ranked GATA3 importance",
+      "Score distribution and both permutation importance metrics",
+      "Model charts and matching usage guide render",
+      "390px mobile navigation and prediction inputs fit the viewport",
+      "Mobile heatmaps and toolbar fit a 390px screen"
+    ],
+    "javascript_errors": [],
+    "http_failures": [],
+    "browser": "156.0.8078.79",
+    "desktop_viewport": "1440x1000",
+    "mobile_viewport": "390x844",
+    "prediction_probability_max_error": 0.0,
+    "status": "PASS"
+  },
+  "extracted_zip": {
+    "status": "PASS",
+    "launch": "source(setup.R) in self-contained app directory",
+    "samples": 10,
+    "positive": 5,
+    "negative": 5,
+    "javascript_errors": [],
+    "http_failures": []
+  },
+  "release_zip_sha256": "19ddeff60a65c977c057b9265f6a829c7f6f016b645644bfbdbc82c091cbe935"
+}

@@ -4,6 +4,8 @@
 
 想先看效果，直接打开网站。需要在 R 里批量处理数据，下载 R 包即可。需要在自己的电脑上运行完整网站，下载本地版 ZIP，里面已经附带 R 包。
 
+[下载独立 R 包手册](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0_manual.zip)，解压后打开 `index.html`，可以离线查阅函数、CSV 批量操作和模型评价。直接从 GitHub 安装请看[首页示例](../README.md#install-from-github)。
+
 ## 第一次使用网站
 
 1. 打开 **Overview** 查看完整队列。1,904 例乳腺肿瘤中，ER 阳性 1,459 例，阴性 445 例。ER 指雌激素受体。

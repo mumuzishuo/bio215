@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
   library(patchwork)
   library(scales)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[17] Generating Figure 4 (Exploratory Ablations, Internal Cohort-Held-Out, Subgroups & IHC)...\n")
 d12 <- readRDS(file.path(OUT_S4_RDS, "12_final_models_eval.rds"))

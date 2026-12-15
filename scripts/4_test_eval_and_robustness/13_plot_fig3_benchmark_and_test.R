@@ -12,7 +12,7 @@ suppressPackageStartupMessages({
   library(pROC)
   library(precrec)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[13] Generating Figure 3 (Dev + Nested CV & Held-Out Test Evaluation)...\n")
 d10 <- readRDS(file.path(OUT_S3_RDS, "10_cv_benchmark.rds"))

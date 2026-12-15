@@ -2,6 +2,8 @@
 
 [Project home](../README.md) · [Launch Shiny](https://mumu123.shinyapps.io/metabric-explorer/) · [Download files](../downloads/README.md) · [中文指南](QUICKSTART.zh-CN.md)
 
+[Download the offline R manual](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0_manual.zip) and open `index.html` after extraction. For installation from GitHub, see [the project README](../README.md#install-from-github).
+
 ## Explore a cohort
 
 1. Start in **Overview**. The original table contains 1,904 tumours, including 1,459 ER-positive and 445 ER-negative records. The overview always uses the full table.

@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
   library(tibble)
   library(ggplot2)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[05] Generating Figure 1 (Methodological Workflow Diagram)...\n")
 
