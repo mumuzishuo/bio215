@@ -2,10 +2,14 @@
 # ==============================================================================
 # run_all.R
 # Master Pipeline Runner — Executes All 20 Modular Scripts Across 5 Stages
-# Usage: Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
-# ==============================================================================
+# Usage from the repository root: Rscript scripts/0_utils/run_all.R --check
+# Pass --run only in a working copy. Stages overwrite outputs and the version table.
 
-script_root <- "/Users/xuran/XJTLU/BIO215/215_project/project/scripts"
+script_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+root <- if (length(script_arg)) {
+  dirname(dirname(dirname(normalizePath(sub("^--file=", "", script_arg[[1L]]), mustWork = TRUE))))
+} else normalizePath(Sys.getenv("BIO215_ROOT", "."), mustWork = TRUE)
+script_root <- file.path(root, "scripts")
 scripts <- c(
   # Stage 1: Data Processing, Audit, Splitting & Workflow Diagram
   "1_data_process/01_load_and_audit_columns.R",
@@ -34,23 +38,42 @@ scripts <- c(
   "5_model_interpretation/20_plot_fig6_shap_dependence_cases.R"
 )
 
-t0_all <- proc.time()
-cat("======================================================================\n")
-cat("  BIO215 METABRIC ER Status 5-Stage Modular Pipeline (20 Scripts)\n")
-cat("======================================================================\n")
-
-for (sc in scripts) {
-  cat(sprintf("\n>>> Running %s ...\n", sc))
-  t0 <- proc.time()
-  status <- system2("Rscript", args = file.path(script_root, sc))
-  elapsed <- (proc.time() - t0)["elapsed"]
-  if (status != 0L) {
-    stop(sprintf("FAILED at %s (exit code %d) after %.1fs", sc, status, elapsed))
-  }
-  cat(sprintf("<<< Completed %s in %.1fs\n", sc, elapsed))
+mode <- commandArgs(trailingOnly = TRUE)
+if (!length(mode)) mode <- "--check"
+if (length(mode) != 1L || !mode %in% c("--check", "--run")) stop("Use --check or --run.")
+stopifnot(length(scripts) == 20L, !anyDuplicated(scripts),
+          file.exists(file.path(root, "data", "METABRIC_RNA_Mutation.csv")))
+for (file in c("0_utils/00_config_and_utils.R", scripts)) {
+  invisible(parse(file.path(script_root, file)))
 }
-
-cat("\n======================================================================\n")
-cat(sprintf("  ALL 20 MODULAR SCRIPTS COMPLETED SUCCESSFULLY in %.1fs!\n",
-            (proc.time() - t0_all)["elapsed"]))
-cat("======================================================================\n")
+versions <- read.csv(file.path(root, "table4_package_versions.csv"), stringsAsFactors = FALSE)
+packages <- setdiff(versions$Package, "R (base runtime)")
+missing <- setdiff(packages, rownames(installed.packages()))
+message("Paths and syntax verified for 20 scripts and shared configuration.")
+if (length(missing)) message("Missing training packages: ", paste(missing, collapse = ", "))
+if (mode == "--check") {
+  message("Check only. No training or archived results changed.")
+} else {
+  if (length(missing)) stop("Install missing packages before training.")
+  Sys.setenv(BIO215_ROOT = root)
+  t0_all <- proc.time()
+  cat("======================================================================\n")
+  cat("  BIO215 METABRIC ER Status 5-Stage Modular Pipeline (20 Scripts)\n")
+  cat("======================================================================\n")
+  
+  for (sc in scripts) {
+    cat(sprintf("\n>>> Running %s ...\n", sc))
+    t0 <- proc.time()
+    status <- system2(file.path(R.home("bin"), "Rscript"), args = c("--vanilla", shQuote(file.path(script_root, sc))))
+    elapsed <- (proc.time() - t0)["elapsed"]
+    if (status != 0L) {
+      stop(sprintf("FAILED at %s (exit code %d) after %.1fs", sc, status, elapsed))
+    }
+    cat(sprintf("<<< Completed %s in %.1fs\n", sc, elapsed))
+  }
+  
+  cat("\n======================================================================\n")
+  cat(sprintf("  ALL 20 MODULAR SCRIPTS COMPLETED SUCCESSFULLY in %.1fs!\n",
+              (proc.time() - t0_all)["elapsed"]))
+  cat("======================================================================\n")
+}

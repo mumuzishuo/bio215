@@ -13,7 +13,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(tibble)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[01] Loading METABRIC_RNA_Mutation.csv...\n")
 raw_df <- fread(DATA_PATH, data.table = FALSE, check.names = FALSE)

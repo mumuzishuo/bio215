@@ -17,7 +17,7 @@ suppressPackageStartupMessages({
   library(xgboost)
   library(shapviz)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[18] Computing permutation importance, exact linear SHAP, and XGBoost TreeSHAP...\n")
 d6  <- readRDS(file.path(OUT_S2_RDS, "06_consensus_fs.rds"))

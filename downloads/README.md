@@ -8,6 +8,7 @@ The hosted app needs no installation. To work locally, choose one of the first t
 | --- | --- | --- |
 | [metabricER 0.1.0 · TAR.GZ](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz) | R source package with model 1.0.0, help and examples | [Package](metabricER_0.1.0.tar.gz) |
 | [METABRIC Explorer 0.2.1 · ZIP](https://github.com/mumuzishuo/bio215/raw/main/downloads/METABRIC_Explorer_v0.2.1.zip) | Local Shiny app, full dataset and bundled R package installer | [App](METABRIC_Explorer_v0.2.1.zip) |
+| [R documentation · ZIP](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0_manual.zip) | Extract and open `index.html` for the function reference, CSV tutorial and validation walkthrough | [Manual](metabricER_0.1.0_manual.zip) |
 | [Example input · CSV](https://github.com/mumuzishuo/bio215/raw/main/downloads/example_input.csv) | Ten example rows with the 15 required headers | [Input](example_input.csv) |
 | [Expected output · CSV](https://github.com/mumuzishuo/bio215/raw/main/downloads/example_predictions.csv) | Class, ER-positive score and count of imputed values in input order | [Output](example_predictions.csv) |
 | [Input schema · CSV](https://github.com/mumuzishuo/bio215/raw/main/downloads/input_schema.csv) | Names, units, training medians and observed ranges | [Schema](input_schema.csv) |
@@ -38,7 +39,7 @@ Setup uses the included package if needed and downloads missing or outdated Shin
 
 ## Verify a download
 
-[SHA-256 checksums](SHA256SUMS) cover the five files above. For example, in Windows PowerShell, run this from your download folder and compare the hash with the matching line.
+[SHA-256 checksums](SHA256SUMS) cover the six files above. For example, in Windows PowerShell, run this from your download folder and compare the hash with the matching line.
 
 ```powershell
 Get-FileHash .\metabricER_0.1.0.tar.gz -Algorithm SHA256

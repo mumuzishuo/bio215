@@ -87,4 +87,4 @@ source("shiny/tests/test_app.R")
 
 ## 部署阶段
 
-线上版使用随应用打包的模型与评分函数。本地版依赖 metabricER。维护者更新部署时请参考 [部署文档](https://github.com/mumuzishuo/bio215/blob/codex/deployment-handoff-v1/docs/SHINY_CLOUD_DEPLOYMENT.md)，请勿上传账号凭证。
+线上版使用随应用打包的模型与评分函数。本地版依赖 metabricER。维护者更新部署时请参考 [部署文档](https://github.com/mumuzishuo/bio215/blob/main/docs/SHINY_CLOUD_DEPLOYMENT.md)，请勿上传账号凭证。

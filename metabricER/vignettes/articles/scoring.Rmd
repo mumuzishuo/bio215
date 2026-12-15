@@ -1,0 +1,59 @@
+---
+title: "From a CSV file to ER predictions"
+output: rmarkdown::html_document
+---
+
+Use this workflow when each row represents one tumour and each input column contains a supplied METABRIC mRNA z-score. Raw counts, TPM and new within-batch z-scores have different scales.
+
+## 1. Read a reproducible example
+
+```{r}
+library(metabricER)
+input_path <- system.file("extdata", "example_input.csv", package = "metabricER")
+x <- read.csv(input_path, check.names = FALSE)
+x$sample_id <- sprintf("Example-%02d", seq_len(nrow(x)))
+dim(x)
+```
+
+For your own file replace `input_path` with its path. Keep the header intact. An identifier helps match predictions to rows, but does not enter the model.
+
+## 2. Check the 15 inputs
+
+```{r}
+schema <- er_gene_schema()
+stopifnot(!anyDuplicated(names(x)), nrow(x) > 0L)
+setdiff(schema$feature, names(x))
+stopifnot(all(vapply(x[schema$feature], is.numeric, logical(1))))
+schema[, c("feature", "train_min", "train_max")]
+```
+
+An empty set of missing names prints as `character(0)`. Check any unexpected values against the measurement protocol. Training limits describe the original data and do not establish applicability to an external cohort.
+
+## 3. Score and export
+
+```{r}
+out <- cbind(x["sample_id"], predict_er(x, type = "both"))
+out
+stopifnot(identical(out$predicted_class, predict_er(x)))
+```
+
+```{r export-file, eval=FALSE}
+write.csv(out, "metabric_predictions.csv", row.names = FALSE)
+```
+
+The score is compared with 0.545 **before** rounding. Five rows in this example belong to each predicted class. These examples were selected from training data for testing the interface. Use the separate held-out set to assess performance.
+
+## 4. Audit a missing measurement
+
+```{r}
+partial <- x[1, , drop = FALSE]
+partial$gata3 <- NA_real_
+predict_er(partial, type = "both")
+filled <- partial
+filled$gata3 <- schema$missing_value_replacement[schema$feature == "gata3"]
+stopifnot(identical(predict_er(partial, "prob"), predict_er(filled, "prob")))
+```
+
+The predicted score can change when a measurement is replaced. Review `n_imputed` and the reason a measurement is missing. The function rejects empty samples and absent gene columns. When reading an entirely missing numeric column, R may infer a logical type. Check that it truly represents missing measurements before converting it to numeric.
+
+[Explore the same example in Shiny](https://mumu123.shinyapps.io/metabric-explorer/) using **Predict → Upload CSV → Load example → Run batch prediction**.

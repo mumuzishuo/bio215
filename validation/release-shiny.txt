@@ -1,0 +1,4 @@
+PASS: complete data and 693-field dictionary; cohort/search filters; full/filtered CSV identity;
+PASS: reactive plots, manual scoring, saved-median imputation and stale-result clearing;
+PASS: 381 uploaded predictions match the R package; invalid uploads clear previous results.
+PASS: subgroup medians, ranks, missing groups, 173 mutation fields, built-in example and new plots.

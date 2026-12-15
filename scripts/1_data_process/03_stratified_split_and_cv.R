@@ -4,7 +4,7 @@
 # Output -> outputs/1_data_process/rds/03_split_and_folds.rds
 # ==============================================================================
 
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[03] Performing stratified 80/20 Train/Test split (seed = 2026)...\n")
 d1 <- readRDS(file.path(OUT_S1_RDS, "01_clean_data.rds"))

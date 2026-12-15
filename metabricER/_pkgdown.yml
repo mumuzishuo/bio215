@@ -1,0 +1,52 @@
+title: metabricER
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#006f6b"
+    link-color: "#006f6b"
+    body-color: "#183548"
+    navbar-light-color: "#183548"
+    navbar-light-hover-color: "#006f6b"
+    navbar-light-active-color: "#006f6b"
+    code-color: "#92405e"
+    border-radius: 0.55rem
+    font-size-base: 1.035rem
+    line-height-base: 1.65
+navbar:
+  structure:
+    left: [intro, reference, score, evaluation]
+    right: [shiny, repository]
+  components:
+    score:
+      text: CSV workflow
+      href: articles/scoring.html
+    evaluation:
+      text: Validation
+      href: articles/validation.html
+    shiny:
+      text: Open Shiny
+      href: https://mumu123.shinyapps.io/metabric-explorer/
+    repository:
+      text: GitHub
+      href: https://github.com/mumuzishuo/bio215
+home:
+  title: "Predict ER status from METABRIC expression data"
+  description: "Use 15 mRNA measurements to reproduce the BIO215 classifier, check input data and interpret predictions."
+  links:
+  - text: Download files
+    href: https://github.com/mumuzishuo/bio215/tree/main/downloads
+  - text: 中文上手指南
+    href: https://github.com/mumuzishuo/bio215/blob/main/docs/QUICKSTART.zh-CN.md
+reference:
+  - title: Predict ER status
+    desc: Score one or more expression profiles using the frozen model.
+    contents: [predict_er]
+  - title: Prepare your inputs
+    desc: Retrieve the ten training examples and inspect gene names, units and training ranges.
+    contents: [example_er, er_gene_schema]
+  - title: Verify model identity
+    contents: [er_model_info]
+footer:
+  structure:
+    left: developed_by
+    right: built_with

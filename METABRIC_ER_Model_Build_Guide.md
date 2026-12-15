@@ -1,6 +1,6 @@
 # METABRIC 乳腺癌 ER 状态转录组预测模型
 
-> **保存路径**：`/Users/xuran/XJTLU/BIO215/215_project/project/`（本目录按 5 大建模阶段镜像拆分 `scripts/` 与 `outputs/`，仅含纯建模代码、表格、图表与软件环境清单，适合直接上传 GitHub；未覆盖原 `pre/`、`scripts/` 与 `outputs/`）  
+> 项目根目录包含 data、scripts、outputs、shiny 和 metabricER。以下说明以仓库根目录作为工作目录。
 > **数据集**：`METABRIC_RNA_Mutation.csv`（1,904 名乳腺癌患者 × 693 列；Pereira et al., *Nature Communications*, 2016；Curtis et al., *Nature*, 2012）  
 > **最终冠军模型**：正则化逻辑回归 **Elastic Net（Top-15 基因 + 7 项生物学工程特征，`alpha = 0.1`，`lambda.min = 0.002676`，训练集开发期 OOF 阈值 `0.545`）**  
 > **独立测试集表现（主要最终评估依据，`n = 381`）**：**AUROC = 0.9942（95% CI: 0.9868–0.9989）**｜**AUPRC(ER+) = 0.9984**｜**AUPRC(ER−) = 0.9677**｜**Accuracy = 96.85%（369/381）**｜**Balanced Accuracy = 97.16%**｜**Brier = 0.0224**
@@ -188,7 +188,11 @@
 ## 3. 复现方式
 
 ```bash
-# 一键复现全部 5 阶段 20 个模块化脚本（输出自动归档到 project/outputs/，并在根目录写入 table4_package_versions.csv）
-Rscript /Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/run_all.R
+# 默认只检查路径与语法，并列出缺失依赖
+Rscript scripts/0_utils/run_all.R --check
+
+# 仅在单独副本中重跑，运行会重写 outputs 和版本表
+Rscript scripts/0_utils/run_all.R --run
 ```
 
+报告中的 PR-AUC 置信区间请引用[重算结果](validation/pr_intervals.csv)。使用相同的 precrec 0.14.4 方法计算点估计和 2,000 次分层重采样，历史表保留用于追溯。详见[复核说明](docs/VALIDATION.md)。

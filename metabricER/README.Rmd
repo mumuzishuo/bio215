@@ -1,79 +1,78 @@
 ---
 title: "metabricER"
+output: github_document
 ---
 
-```{r setup, include=FALSE}
-library(metabricER)
-```
+# metabricER
 
-`metabricER` predicts curated ER status from fifteen METABRIC mRNA z-score
-columns, using the frozen elastic net model evaluated in the BIO215 project.
-[METABRIC Explorer](https://mumu123.shinyapps.io/metabric-explorer/) uses the same scoring logic.
+**Predict oestrogen receptor status from 15 mRNA measurements.** This R package uses the frozen elastic net classifier behind [METABRIC Explorer](https://mumu123.shinyapps.io/metabric-explorer/). No model fitting or network access is required to score samples after installation.
 
-Version 0.1.0 has been installed and tested locally. `R CMD check --no-manual`
-completed with **0 errors, 0 warnings and 0 notes** on R 4.5.0 / Debian 13.
-Maintainer: Shengjie Sun <sunshengjie383@163.com>.
-
-## Install from a file
-
-Download [metabricER 0.1.0](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz) and keep the archive intact. In R 4.1 or later, run this command and select the downloaded file.
-
-```r
-install.packages(file.choose(), repos = NULL, type = "source")
-```
+> Use the original METABRIC mRNA z-score scale. The model predicts curated ER status for a breast tumour. It does not estimate a person's risk of developing cancer.
 
 ## Install from GitHub
 
-Alternatively, with access to the development branch, run the following in R.
+Use R 4.1 or later. The repository contains the Shiny app and analysis as well as the R package, so specify the `metabricER` subdirectory.
 
 ```{r install, eval=FALSE}
-install.packages("remotes")
-remotes::install_github("mumuzishuo/bio215",
-  ref = "codex/deployment-handoff-v1", subdir = "metabricER", upgrade = "never")
+if (!requireNamespace("remotes", quietly = TRUE)) {
+  install.packages("remotes", repos = "https://cloud.r-project.org")
+}
+remotes::install_github("mumuzishuo/bio215", subdir = "metabricER",
+                        upgrade = "never")
 ```
 
-After the reviewed package is merged, omit `ref` to install the default branch.
-The GitHub installation command still needs verification from a user session
-with repository access; local source installation has passed.
+Alternatively, download [metabricER 0.1.0](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0.tar.gz) and select the intact archive when R prompts you.
 
-```{r usage}
+```{r archive, eval=FALSE}
+install.packages(file.choose(), repos = NULL, type = "source")
+```
+
+## Predict a class
+
+```{r classes}
 library(metabricER)
 x <- example_er()
 predict_er(x)
-predict_er(x, type = "both")
 ```
 
-The default output is a vector of **classes**. `type = "prob"` returns ER-positive
-scores. Input row order is preserved, extra columns are ignored, and required
-gene columns are reordered internally. Individual NA values use saved training
-medians; missing gene columns and completely missing samples produce clear errors.
+The default result is one class per input row. The ten training examples check the interface. To inspect the ER-positive scores and number of inputs replaced by training medians, request both outputs.
 
-```{r schema}
-er_gene_schema()
-er_model_info()
+```{r scores}
+result <- predict_er(x, type = "both")
+result
+stopifnot(identical(result$predicted_class, predict_er(x)))
 ```
 
-Inputs must have the same provided mRNA z-score scale as the training data.
-Do not supply raw counts or TPM and do not standardize each uploaded batch.
+## Prepare your own data
 
-| Held-out evaluation | Value |
-| --- | ---: |
-| Test patients | 381 |
-| AUROC | 0.99419 |
-| Accuracy at threshold 0.545 | 96.85% |
-| Brier score | 0.02241 |
-| TP / FN / TN / FP | 282 / 10 / 87 / 2 |
+```{r inputs}
+er_gene_schema()$feature
+er_model_info()$threshold
+```
 
-These describe the within-dataset held-out task. IHC concordance is a separate
-comparison in the same patients, and the probability scores are not separately
-calibrated by this package. The exported model reproduces all 381 stored
-predictions to floating-point precision.
+- Supply one sample per row, with the exact lowercase gene names returned above. Column order can change. Additional columns are ignored.
+- Use numeric values. An individual `NA` uses the stored training median. Missing columns, duplicate names and entirely missing samples cause an error.
+- `predict_er(x, type = "prob")` returns only the ER-positive scores. The classification rule uses the unrounded score at or above 0.545 for Positive.
 
-Data: [Kaggle METABRIC](https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric).
-The exact source file matches [Raghad Alharbi's Zenodo v1](https://doi.org/10.5281/zenodo.4768794),
-MD5 `c619471beb87af0f9fd4e4a40058654d`. The package contains only training
-examples, a frozen prediction bundle and a prediction fixture. It does not train
-or select a model on these fixtures. See `inst/DATA_SOURCE.md` for attribution.
+## Model performance
 
-[User guide](https://github.com/mumuzishuo/bio215/blob/main/docs/USER_GUIDE.md) · [Downloads](https://github.com/mumuzishuo/bio215/tree/main/downloads)
-Report issues at <https://github.com/mumuzishuo/bio215/issues>.
+The model combines 15 mRNA values and seven derived features. It was developed on 1,523 patients and evaluated against curated labels in 381 held-out METABRIC patients.
+
+| Measure | Held-out estimate |
+| --- | --- |
+| AUROC (95% bootstrap interval) | 0.9942 (0.9868–0.9989) |
+| PR area, ER-positive / ER-negative | 0.9984 / 0.9677 |
+| Accuracy | 369/381 (96.85%) |
+| Sensitivity | 282/292 (96.58%) |
+| Specificity | 87/89 (97.75%) |
+| Brier score | 0.0224 |
+
+The test set comes from the same dataset, which was standardised upstream. The model has no independent clinical validation. The scores are uncalibrated for individual clinical decisions.
+
+## Data and support
+
+Raghad Alharbi, [METABRIC on Kaggle](https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric), [Zenodo v1](https://doi.org/10.5281/zenodo.4768794), CC BY 4.0. The package includes example and verification data, the frozen model and attribution in `inst/DATA_SOURCE.md`.
+
+[User guide](https://github.com/mumuzishuo/bio215/blob/main/docs/USER_GUIDE.md) · [Downloads](https://github.com/mumuzishuo/bio215/tree/main/downloads) · [Report an issue](https://github.com/mumuzishuo/bio215/issues)
+
+Maintained by [Shengjie Sun](mailto:sunshengjie383@163.com).

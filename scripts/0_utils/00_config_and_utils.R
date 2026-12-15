@@ -2,12 +2,12 @@
 # 00_config_and_utils.R
 # Shared Configuration, 5-Stage Mirrored Output Paths, Metrics, Feature
 # Engineering, 4-Method Gene Ranker & Publication Plotting Utilities
-# Directory: /Users/xuran/XJTLU/BIO215/215_project/project/
-# ==============================================================================
+# Run from the repository root, or set BIO215_ROOT to a checkout.
 
-PROJ_DIR   <- "/Users/xuran/XJTLU/BIO215/215_project"
-DATA_PATH  <- file.path(PROJ_DIR, "data", "METABRIC_RNA_Mutation.csv")
-WORK_DIR   <- file.path(PROJ_DIR, "project")
+PROJ_DIR <- normalizePath(Sys.getenv("BIO215_ROOT", "."), winslash = "/", mustWork = TRUE)
+DATA_PATH <- file.path(PROJ_DIR, "data", "METABRIC_RNA_Mutation.csv")
+if (!file.exists(DATA_PATH)) stop("Start R in the bio215 root or set BIO215_ROOT.")
+WORK_DIR <- PROJ_DIR
 SCRIPT_DIR <- file.path(WORK_DIR, "scripts")
 OUT_DIR    <- file.path(WORK_DIR, "outputs")
 
@@ -117,15 +117,7 @@ bootstrap_ci <- function(y, p, thr = 0.5, B = 2000, seed = 2026) {
   mat <- matrix(NA_real_, nrow = B, ncol = 11)
   colnames(mat) <- c("auroc", "auprc_pos", "auprc_neg", "brier", "accuracy",
                      "bal_accuracy", "sensitivity", "specificity", "f1_pos", "macro_f1", "mcc")
-  fast_pr <- function(yb, pb) {
-    ord <- order(pb, decreasing = TRUE)
-    yo <- yb[ord]
-    tp <- cumsum(yo)
-    prec <- tp / seq_along(yo)
-    rec  <- tp / sum(yo)
-    rec0 <- c(0, rec); prec0 <- c(prec[1], prec)
-    sum((rec0[-1] - rec0[-length(rec0)]) * (prec0[-1] + prec0[-length(prec0)]) / 2)
-  }
+  # Use the same interpolation and tie handling as the point estimates.
   for (b in seq_len(B)) {
     idx <- c(sample(i1, n1, replace = TRUE), sample(i0, n0, replace = TRUE))
     yb <- y[idx]; pb <- p[idx]
@@ -138,8 +130,8 @@ bootstrap_ci <- function(y, p, thr = 0.5, B = 2000, seed = 2026) {
     den <- sqrt(as.numeric(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
     mat[b, ] <- c(
       calc_auroc_fast(yb, pb),
-      fast_pr(yb, pb),
-      fast_pr(1L - yb, 1 - pb),
+      calc_auprc(yb, pb),
+      calc_auprc(1L - yb, 1 - pb),
       mean((pb - yb)^2),
       (tp + tn) / (n1 + n0),
       (sens + spec) / 2,

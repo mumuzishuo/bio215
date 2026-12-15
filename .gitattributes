@@ -1,0 +1,9 @@
+# Preserve the exact input bytes across Windows and Linux checkouts.
+data/METABRIC_RNA_Mutation.csv -text
+downloads/*.csv -text
+downloads/SHA256SUMS text eol=lf
+*.rds binary
+*.zip binary
+*.tar.gz binary
+*.webp binary
+*.png binary

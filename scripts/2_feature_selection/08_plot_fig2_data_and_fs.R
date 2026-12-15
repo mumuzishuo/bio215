@@ -12,7 +12,7 @@ suppressPackageStartupMessages({
   library(patchwork)
   library(ggrepel)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[08] Generating Figure 2 (Cohort Overview, Volcano, Rank Heatmap & Nested CV)...\n")
 d1 <- readRDS(file.path(OUT_S1_RDS, "01_clean_data.rds"))

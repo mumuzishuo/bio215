@@ -39,7 +39,7 @@ source_footer <- tags$footer(class = "source-footer",
   div("METABRIC Explorer", span("For research and teaching")),
   div(a("Dataset", href = "https://www.kaggle.com/datasets/raghadalharbi/breast-cancer-gene-expression-profiles-metabric", target = "_blank"),
       a("Attribution", href = "https://doi.org/10.5281/zenodo.4768794", target = "_blank"),
-      a("Code and R package", href = "https://github.com/mumuzishuo/bio215/tree/codex/deployment-handoff-v1", target = "_blank")))
+      a("Code and R package", href = "https://github.com/mumuzishuo/bio215", target = "_blank")))
 
 overview_page <- nav_panel("Overview", value = "overview",
   div(class = "home-hero",

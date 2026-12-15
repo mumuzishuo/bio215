@@ -1,4 +1,6 @@
-# 仓库审核与评分标准覆盖清单
+# 历史审核记录与评分标准覆盖清单
+
+> 下文保留 12 月 14 日的历史状态。当前进展以[软件验收记录](VALIDATION.md)和[提交核对清单](SUBMISSION.zh-CN.md)为准。线上网站已发布，建模路径已更新，PR-AUC 区间已重算。仓库暂时保持私有。
 
 初次审核基准为 `8e1e4a57580fb32ae7e343a5ace9e61ea1bc67df`；当前文件验证基准已更新为 `e73cce5cc7a4b38a5df2306043b1dadd4784b289`（见 [实际 R 验证记录](ASSET_VERIFICATION_20261214.md)）；课程依据为《BIO215 Capstone Project Release》7 页版本。用户统筹三个模块；初次审核时用户仅持有 GitHub 文件。
 

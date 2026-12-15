@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
   library(patchwork)
   library(shapviz)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[20] Generating Figure 6 (Nonlinear TreeSHAP Dependence & 4 Waterfall Cases)...\n")
 d12 <- readRDS(file.path(OUT_S4_RDS, "12_final_models_eval.rds"))

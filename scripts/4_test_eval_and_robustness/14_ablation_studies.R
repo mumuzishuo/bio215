@@ -14,7 +14,7 @@ suppressPackageStartupMessages({
   library(pROC)
   library(precrec)
 })
-source("/Users/xuran/XJTLU/BIO215/215_project/project/scripts/0_utils/00_config_and_utils.R")
+source(file.path(Sys.getenv("BIO215_ROOT", "."), "scripts", "0_utils", "00_config_and_utils.R"))
 
 cat("[14] Running 10-configuration exploratory post-hoc ablation study...\n")
 d1  <- readRDS(file.path(OUT_S1_RDS, "01_clean_data.rds"))

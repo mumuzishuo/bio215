@@ -73,12 +73,12 @@ export_model_bundle(project_dir = ".", model_path = file.choose())
 
 ## 4. 两个软件模块的共享接口
 
-包名为 `metabricER`，位于仓库的 `metabricER/` 子目录。开发分支安装指令为：
+包名为 `metabricER`，位于仓库的 `metabricER/` 子目录。默认分支安装指令为：
 
 ```r
 # 当前开发版位于此分支；私有仓库需要当前 R 会话具有访问权限。
 remotes::install_github("mumuzishuo/bio215",
-  ref = "codex/deployment-handoff-v1", subdir = "metabricER", upgrade = "never")
+  subdir = "metabricER", upgrade = "never")
 ```
 
 R 包优先实现一个明确接口，Shiny 调用这个接口：
