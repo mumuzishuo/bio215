@@ -14,6 +14,10 @@
 | Are the reported PR intervals consistent? | [Revised intervals](../validation/pr_intervals.csv) cover both classes for nine distinct score vectors. Their point estimates match the original model archive to within 1e-12. |
 | Can the manual be opened offline? | The 12 generated HTML pages were checked at 390 and 1,440 pixels for local links, image loading and horizontal page overflow. |
 
+### Windows and Linux
+
+The [integration run](https://github.com/mumuzishuo/bio215/actions/runs/49488897102) on revision `7f1a5bb` passed on Windows and Ubuntu with R 4.6.2. Both installed the archived file and then reinstalled the GitHub subdirectory at the tested revision. Both reproduced all 381 calls. The website job passed the Shiny tests and built the manual. These checks used authorised repository access. They do not establish anonymous access.
+
 ## Install from GitHub
 
 In a fresh R session, install the release or the current default branch. Private repository access requires a GitHub account with permission and credentials configured locally. Never store a token in a script, a screenshot or a commit.

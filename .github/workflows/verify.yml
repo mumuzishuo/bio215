@@ -1,7 +1,7 @@
 name: Verify METABRIC
 on:
   push:
-    branches: [main, codex/deployment-handoff-v1]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -82,3 +82,35 @@ jobs:
           name: metabricER-docs
           path: metabricER/docs/
           if-no-files-found: error
+
+  # Only the private v1.0.0 merge from this exact base can create a release.
+  release:
+    name: Package the private 1.0.0 release
+    needs: [package, website]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'mumuzishuo/bio215' &&
+      github.event.repository.private == true &&
+      github.event.before == '3153fb33ef30c60646af3414caae9a05f1d8e292'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the six files
+        working-directory: downloads
+        run: sha256sum --check SHA256SUMS
+      - name: Attach versioned packages, example files and integrity hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: downloads
+        run: |
+          gh release create v1.0.0 --target "$GITHUB_SHA" \
+            --title "METABRIC Explorer 1.0.0" --notes-file ../docs/RELEASE-1.0.0.md \
+            metabricER_0.1.0.tar.gz METABRIC_Explorer_v0.2.1.zip \
+            metabricER_0.1.0_manual.zip example_input.csv example_predictions.csv \
+            input_schema.csv SHA256SUMS

@@ -6,7 +6,7 @@ Explore breast cancer gene expression in 1,904 METABRIC tumours and predict cura
 
 [![METABRIC Explorer 0.2.1 overview with links to the database and ER prediction](docs/images/overview.webp)](https://mumu123.shinyapps.io/metabric-explorer/)
 
-[Project 1.0.0](NEWS.md) · [R manual ZIP](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0_manual.zip) · [Reproducibility checks](docs/VALIDATION.md) · [Source README](README.Rmd)
+[Release 1.0.0](https://github.com/mumuzishuo/bio215/releases/tag/v1.0.0) · [R manual ZIP](https://github.com/mumuzishuo/bio215/raw/main/downloads/metabricER_0.1.0_manual.zip) · [Reproducibility checks](docs/VALIDATION.md) · [README.Rmd](README.Rmd)
 
 ## Try it in the browser
 
@@ -70,6 +70,8 @@ Of the 12 errors, ten were ER-positive tumours classified as negative. These res
 [Patient-level predictions](outputs/4_test_eval_and_robustness/tables/test_set_predictions_detailed.csv) · [Model comparison](outputs/4_test_eval_and_robustness/figures/fig3_model_benchmark_evaluation.pdf) · [Gene attribution](outputs/5_model_interpretation/figures/fig5_shap_global_and_concordance.pdf)
 
 ## Code and documentation
+
+[Release notes](NEWS.md) · [Windows, Linux and Shiny checks](https://github.com/mumuzishuo/bio215/actions/workflows/verify.yml)
 
 | Module | Source | Documentation |
 | --- | --- | --- |
