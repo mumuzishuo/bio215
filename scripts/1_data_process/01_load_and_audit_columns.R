@@ -5,7 +5,7 @@
 #   - outputs/1_data_process/tables/table_s1_column_audit.csv
 #   - outputs/1_data_process/tables/table_s2_ihc_concordance_raw.csv
 #   - outputs/1_data_process/rds/01_clean_data.rds
-#   - table4_package_versions.csv (project root environment manifest)
+#   - table_package_versions.csv (project root environment manifest)
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -149,12 +149,12 @@ pkg_source <- function(p) {
   repo <- packageDescription(p, fields = "Repository")
   if (is.na(repo)) "Installed locally" else repo
 }
-table4 <- bind_rows(
+table_package <- bind_rows(
   tibble(Package = "R (base runtime)", Version = paste(R.version$major, R.version$minor, sep = "."),
          Source = R.version$platform, Role = "Core statistical computing environment"),
   tibble(Package = used_pkgs, Version = vapply(used_pkgs, pkg_version, character(1)),
          Source = vapply(used_pkgs, pkg_source, character(1)), Role = unname(pkg_roles[used_pkgs]))
 )
-fwrite(table4, file.path(WORK_DIR, "table4_package_versions.csv"))
+fwrite(table_package, file.path(WORK_DIR, "table_package_versions.csv"))
 
-cat("[01] Saved outputs/1_data_process/{rds/01_clean_data.rds, tables/table_s1 & table_s2} & project/table4_package_versions.csv\n")
+cat("[01] Saved outputs/1_data_process/{rds/01_clean_data.rds, tables/table_s1 & table_s2} & project/table_package_versions.csv\n")
