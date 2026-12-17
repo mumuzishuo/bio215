@@ -9,7 +9,7 @@
 
 ## 0. 全局概览与方法学边界说明
 
-本版本将全部建模脚本与产出按 **5 大阶段镜像分层**（`scripts/<stage>/` ↔ `outputs/<stage>/{tables,figures,rds}/`，原始数据集存于 `data/`，建模软件环境版本表 `table4_package_versions.csv` 置于项目根目录），并严格界定每一项评估指标的统计学边界：
+本版本将全部建模脚本与产出按 **5 大阶段镜像分层**（`scripts/<stage>/` ↔ `outputs/<stage>/{tables,figures,rds}/`，原始数据集存于 `data/`，建模软件环境版本表 `table_package_versions.csv` 置于项目根目录），并严格界定每一项评估指标的统计学边界：
 
 1. **标签相关步骤零泄漏（明确区分上游预标准化局限）**：
    * 全部**有监督/标签相关步骤**——差异表达分析、共识特征选择、特征工程方向确定、超参数调优与 OOF 阈值选择——均**严格限定在 80% 训练集（`n = 1,523`）或其内层训练折中执行**，20% 独立测试集（`n = 381`）全程锁存，仅在最终评估时打开一次。
@@ -33,7 +33,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`0_utils/`** | `00_config_and_utils.R` | —（全局配置、5 阶段路径、指标、FE、共享 4 方法排序器、绘图主题） | — | 被 `01`–`20` `source()` |
 | **`0_utils/`** | `run_all.R` | —（一键顺序执行 `01`–`20`） | — | 全流程可复现产物 |
-| **`1_data_process/`** | `01_load_and_audit_columns.R` | `table_s1_column_audit.csv`<br>`table_s2_ihc_concordance_raw.csv`<br>*（同时在项目根目录写入 `table4_package_versions.csv`）* | — | `rds/01_clean_data.rds` |
+| **`1_data_process/`** | `01_load_and_audit_columns.R` | `table_s1_column_audit.csv`<br>`table_s2_ihc_concordance_raw.csv`<br>*（同时在项目根目录写入 `table_package_versions.csv`）* | — | `rds/01_clean_data.rds` |
 | **`1_data_process/`** | `02_clinical_baseline_table1.R` | `table1_clinical_baseline.csv` | — | — |
 | **`1_data_process/`** | `03_stratified_split_and_cv.R` | — | — | `rds/03_split_and_folds.rds` |
 | **`1_data_process/`** | `04_train_differential_expression.R` | `table_train_de_genes.csv` | — | `rds/04_de_train.rds` |
