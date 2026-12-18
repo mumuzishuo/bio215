@@ -66,7 +66,7 @@ jobs:
           Rscript scripts/6_deployment/22_verify_uploaded_assets.R
           stage="$RUNNER_TEMP/checkout with spaces"
           mkdir -p "$stage"
-          cp -r scripts data table4_package_versions.csv "$stage/"
+          cp -r scripts data table_package_versions.csv "$stage/"
           Rscript "$stage/scripts/0_utils/run_all.R" --check
       - name: Install application and documentation dependencies
         shell: Rscript {0}
