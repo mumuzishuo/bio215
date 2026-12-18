@@ -49,7 +49,7 @@ stopifnot(length(scripts) == 20L, !anyDuplicated(scripts),
 for (file in c("0_utils/00_config_and_utils.R", scripts)) {
   invisible(parse(file.path(script_root, file)))
 }
-versions <- read.csv(file.path(root, "table4_package_versions.csv"), stringsAsFactors = FALSE)
+versions <- read.csv(file.path(root, "table_package_versions.csv"), stringsAsFactors = FALSE)
 packages <- setdiff(versions$Package, "R (base runtime)")
 missing <- setdiff(packages, rownames(installed.packages()))
 message("Paths and syntax verified for 20 scripts and shared configuration.")
